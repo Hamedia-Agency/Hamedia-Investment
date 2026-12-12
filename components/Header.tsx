@@ -134,18 +134,18 @@ export default function Header() {
                 <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
               <a
+                href="#pipelines"
+                onClick={(e) => handleLinkClick(e, "#pipelines")}
+                className={cn("text-[13px] tracking-wide font-sans", navItemColorClass)}
+              >
+                Projects
+              </a>
+              <a
                 href="#ventures"
                 onClick={(e) => handleLinkClick(e, "#ventures")}
                 className={cn("text-[13px] tracking-wide font-sans", navItemColorClass)}
               >
-                Ventures
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => handleLinkClick(e, "#contact")}
-                className={cn("text-[13px] tracking-wide font-sans", navItemColorClass)}
-              >
-                Calculator
+                Sectors
               </a>
               <a
                 href="#faq"
@@ -163,7 +163,7 @@ export default function Header() {
                 onClick={(e) => handleLinkClick(e, "#contact")}
                 className="inline-flex items-center justify-center px-6 py-2.5 font-sans text-xs font-bold rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 group bg-[#10a5b2] hover:bg-[#0c8a94] text-white"
               >
-                Apply to Invest
+                Contact Us
                 <ArrowRight className="ml-1.5 w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
               </a>
             </div>
@@ -227,19 +227,19 @@ export default function Header() {
                 <ChevronRight className="w-4 h-4 opacity-50" />
               </a>
               <a
+                href="#pipelines"
+                onClick={(e) => handleLinkClick(e, "#pipelines")}
+                className="py-3 border-b border-current opacity-90 text-xs font-bold uppercase tracking-wider flex items-center justify-between hover:text-[#10a5b2]"
+              >
+                <span>Projects</span>
+                <ChevronRight className="w-4 h-4 opacity-50" />
+              </a>
+              <a
                 href="#ventures"
                 onClick={(e) => handleLinkClick(e, "#ventures")}
                 className="py-3 border-b border-current opacity-90 text-xs font-bold uppercase tracking-wider flex items-center justify-between hover:text-[#10a5b2]"
               >
-                <span>Ventures</span>
-                <ChevronRight className="w-4 h-4 opacity-50" />
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => handleLinkClick(e, "#contact")}
-                className="py-3 border-b border-current opacity-90 text-xs font-bold uppercase tracking-wider flex items-center justify-between hover:text-[#10a5b2]"
-              >
-                <span>Calculator</span>
+                <span>Sectors</span>
                 <ChevronRight className="w-4 h-4 opacity-50" />
               </a>
               <a
@@ -262,7 +262,7 @@ export default function Header() {
                 onClick={(e) => handleLinkClick(e, "#contact")}
                 className="flex items-center justify-center w-full py-4 text-xs font-bold tracking-widest uppercase shadow-md transition-all duration-300 bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl"
               >
-                Apply to Invest
+                Contact Us
                 <ArrowRight className="ml-2 w-4 h-4" />
               </a>
             </motion.div>

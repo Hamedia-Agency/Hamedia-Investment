@@ -145,28 +145,41 @@ export default function Footer() {
               />
             </Link>
             <p className={cn("text-xs mb-6 leading-relaxed max-w-sm", styles.textClass)}>
-              Leading provider of AI-enhanced agricultural and livestock investments. We combine human management with cutting-edge remote tracking technology to secure passive return pipelines.
+              Developing and operating real-asset projects across Afghanistan. We combine local leadership with AI-enhanced operations and remote oversight across our international offices.
             </p>
 
             {/* Contact Details */}
             <div className="space-y-3 text-xs">
               <div className="flex items-center space-x-3">
                 <Mail className={cn("w-4 h-4 flex-shrink-0", styles.iconColor)} />
-                <a href="mailto:info@hamediainvestment.com" className={cn("hover:underline transition-colors break-all", styles.textClass)}>
-                  info@hamediainvestment.com
+                <a href="mailto:info@hamediaagency.com" className={cn("hover:underline transition-colors break-all", styles.textClass)}>
+                  info@hamediaagency.com
                 </a>
               </div>
-              <div className="flex items-center space-x-3">
-                <Phone className={cn("w-4 h-4 flex-shrink-0", styles.iconColor)} />
-                <a href="tel:+19492996263" className={cn("hover:underline transition-colors", styles.textClass)}>
-                  +1 949-299-6263
-                </a>
-              </div>
-              <div className="flex items-start space-x-3">
-                <MapPin className={cn("w-4 h-4 flex-shrink-0 mt-0.5", styles.iconColor)} />
-                <span className={cn("leading-tight", styles.textClass)}>
-                  18001 Sky Park Circle #J, Irvine, CA 92614
+
+              {/* Global Presence Locations */}
+              <div className="pt-2 space-y-2.5">
+                <span className={cn("block text-[10px] font-bold uppercase tracking-widest", styles.iconColor)}>
+                  Our Locations
                 </span>
+                <div className="flex items-start space-x-3">
+                  <MapPin className={cn("w-4 h-4 flex-shrink-0 mt-0.5", styles.iconColor)} />
+                  <span className={cn("leading-tight", styles.textClass)}>
+                    <strong className="text-white">United States:</strong> 18001 Sky Park Circle #J, Irvine, CA 92614
+                  </span>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <MapPin className={cn("w-4 h-4 flex-shrink-0 mt-0.5", styles.iconColor)} />
+                  <span className={cn("leading-tight", styles.textClass)}>
+                    <strong className="text-white">Philippines:</strong> Zhang Place, Unit ABC, 4th Floor, Brgy. Manggahan, General Trias, Cavite
+                  </span>
+                </div>
+                <div className="flex items-start space-x-3">
+                  <MapPin className={cn("w-4 h-4 flex-shrink-0 mt-0.5", styles.iconColor)} />
+                  <span className={cn("leading-tight", styles.textClass)}>
+                    <strong className="text-white">Afghanistan:</strong> Kabul, Afghanistan
+                  </span>
+                </div>
               </div>
             </div>
           </div>

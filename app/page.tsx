@@ -101,7 +101,7 @@ export default function Home() {
     name: "",
     email: "",
     phone: "",
-    interest: "50k-100k",
+    interest: "project-overview",
     message: "",
   });
 
@@ -115,7 +115,7 @@ export default function Home() {
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormSubmitted(true);
-    toast.success("Thank you for your inquiry! Our investor relations representative will contact you shortly.");
+    toast.success("Thank you for reaching out! Our team will follow up with you shortly.");
   };
 
   // FAQ State
@@ -225,7 +225,7 @@ export default function Home() {
         </h3>
       </div>
       <p className="font-sans text-xs text-brand-light-gray/80 mb-6 leading-relaxed">
-        Simulate your economic return profiles across Hamedia's direct real-asset projects:
+        Explore illustrative operational profiles across Hamedia's real-asset projects in Afghanistan:
       </p>
 
       {/* Profile Selector */}
@@ -262,7 +262,7 @@ export default function Home() {
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
           <label className={cn("font-serif text-[10px] sm:text-xs font-bold uppercase tracking-wider", t.accentText)}>
-            Investment Amount (USD)
+            Illustrative Scale (USD)
           </label>
           <span className="font-sans text-base font-black text-white">
             ${investmentAmount.toLocaleString()}
@@ -373,21 +373,20 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Phone Number
+                Organization / Location (Optional)
               </label>
               <input
-                type="tel"
+                type="text"
                 name="phone"
                 value={formData.phone}
                 onChange={handleFormChange}
-                required
                 className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
-                placeholder="+1-555-555-5555"
+                placeholder="Company or City"
               />
             </div>
             <div>
               <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Investment Tier (USD)
+                Topic of Interest
               </label>
               <select
                 name="interest"
@@ -395,17 +394,17 @@ export default function Home() {
                 onChange={handleFormChange}
                 className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
               >
-                <option value="10k-50k">$10,000 – $50,000</option>
-                <option value="50k-100k">$50,000 – $100,000</option>
-                <option value="100k-250k">$100,000 – $250,000</option>
-                <option value="250k+">$250,000 +</option>
+                <option value="project-overview">Afghanistan Projects Overview</option>
+                <option value="arghandab">Arghandab Dairy Farm</option>
+                <option value="partnerships">Partnerships & Operations</option>
+                <option value="general">General Inquiry</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-              Inquiry Message
+              Message
             </label>
             <textarea
               name="message"
@@ -414,7 +413,7 @@ export default function Home() {
               required
               rows={4}
               className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] resize-none transition-all"
-              placeholder="Tell us about your interest in Hamedia agricultural & venture projects..."
+              placeholder="Tell us what you'd like to learn about Hamedia's projects in Afghanistan..."
             />
           </div>
 
@@ -476,25 +475,27 @@ export default function Home() {
                 {/* Left Column: Hero Content */}
                 <div className="lg:col-span-7 flex flex-col justify-center">
                   <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] font-bold tracking-widest uppercase mb-6 rounded-full bg-[#10a5b2]/15 text-[#10a5b2] border border-[#10a5b2]/25 w-fit">
-                    <Zap className="w-4 h-4 animate-pulse text-[#10a5b2]" /> Asset-Backed Investment Platform
+                    <MapPin className="w-4 h-4 text-[#10a5b2]" /> Afghanistan Venture &amp; Project Platform
                   </span>
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.1] mb-6 text-white tracking-tight uppercase">
-                    Build Wealth Through <span className="text-[#10a5b2]">Real Assets</span>.
+                  <h1 className="text-4xl sm:text-5xl lg:text-[52px] xl:text-[58px] font-black leading-[1.08] mb-6 text-white tracking-tight uppercase">
+                    Building the Future
+                    <br />
+                    <span className="text-[#10a5b2]">of Afghanistan.</span>
                   </h1>
                   <p className="font-sans text-base sm:text-lg font-bold text-slate-200 mb-4">
-                    Invest in Agriculture, Energy, and Essential Infrastructure.
+                    Developing Agriculture, Renewable Energy, and Essential Infrastructure Across Afghanistan.
                   </p>
                   <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-300 mb-8 max-w-xl">
-                    Hamedia Investments deploys capital into productive businesses across agriculture, renewable energy, logistics, and infrastructure. Every investment is backed by tangible assets, AI-enhanced operations, and transparent management—focused on creating long-term value, not speculation.
+                    Hamedia Investments builds and operates productive businesses across Afghanistan—from modern agriculture and renewable energy to logistics and essential infrastructure. Grounded in physical assets, AI-enhanced operations, and transparent governance, our focus is creating lasting operational value on the ground.
                   </p>
 
                   {/* Value Highlights */}
                   <div className="grid grid-cols-2 gap-3 mb-8 max-w-lg">
                     {[
-                      "Asset-Backed Investments",
+                      "Afghanistan-Focused Projects",
+                      "Tangible Physical Assets",
                       "AI-Enhanced Operations",
-                      "Quarterly Cash Distributions*",
-                      "Long-Term Asset Growth"
+                      "Global Operational Presence"
                     ].map((item, idx) => (
                       <div key={idx} className="flex items-center gap-2 p-2.5 bg-[#282828] border border-white/10 rounded-xl">
                         <CheckCircle className="w-4 h-4 text-[#10a5b2] flex-shrink-0" />
@@ -502,23 +503,20 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-                  <p className="text-[10px] text-slate-400 font-sans -mt-5 mb-8 italic">
-                    *Subject to investment structure and agreement.
-                  </p>
 
                   <div className="flex flex-col sm:flex-row gap-4">
                     <a 
-                      href="#ventures" 
+                      href="#pipelines" 
                       className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-0.5 group"
                     >
-                      Explore Investment Opportunities
+                      Explore Our Projects
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </a>
                     <a 
-                      href="#contact" 
+                      href="#about" 
                       className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase border border-white/20 hover:border-[#10a5b2] text-white hover:text-[#10a5b2] bg-white/5 backdrop-blur-sm rounded-xl transition-all duration-300"
                     >
-                      Request Investor Package
+                      About Hamedia
                     </a>
                   </div>
                 </div>
@@ -537,9 +535,9 @@ export default function Home() {
                     </div>
 
                     <div className="w-full pt-4 border-t border-white/10 flex flex-col gap-2 text-center font-sans relative z-10">
-                      <span className="text-xs font-black tracking-widest text-[#10a5b2] uppercase">Asset-Backed Venture Platform</span>
+                      <span className="text-xs font-black tracking-widest text-[#10a5b2] uppercase">Afghanistan Project Portfolio</span>
                       <p className="text-[11px] text-slate-300 leading-relaxed">
-                        Direct economic participation certificates backed by physical inventory & remote telemetry.
+                        On-the-ground ventures across Afghanistan backed by physical assets, digital telemetry, and operations in the US, Philippines, and Kabul.
                       </p>
                     </div>
                   </div>
@@ -549,36 +547,36 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 2. Bonus Section: Why Hamedia? (LIGHT 1) */}
+          {/* 2. Bonus Section: Who We Are (LIGHT 1) */}
           <section className="py-20 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-14">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-2 text-[#10a5b2]">Why Hamedia?</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-2 text-[#10a5b2]">Who We Are</span>
                 <h2 className="text-3xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight">
-                  Answer the Investor's First Question in Seconds
+                  Real-World Execution Across Afghanistan
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                   {
-                    title: "Real Asset Backing",
-                    text: "Capital is invested in tangible, productive infrastructure.",
+                    title: "Real Asset Foundation",
+                    text: "Every project is anchored in tangible, productive infrastructure and equipment.",
                     icon: ShieldCheck,
                   },
                   {
                     title: "Operational Expertise",
-                    text: "AI-enhanced operations managed by Hamedia Agency.",
+                    text: "AI-enhanced operations supported by teams in the US, Philippines, and Kabul.",
                     icon: Bot,
                   },
                   {
-                    title: "Multiple Value Drivers",
-                    text: "Growth through operations, asset appreciation, and expansion.",
+                    title: "Multi-Sector Impact",
+                    text: "Developing resilient businesses across agriculture, energy, and essential services.",
                     icon: TrendingUp,
                   },
                   {
                     title: "Transparency & Governance",
-                    text: "Clear reporting and measurable operational performance.",
+                    text: "Clear reporting, digital tracking, and measurable operational performance.",
                     icon: Activity,
                   },
                 ].map((card, idx) => {
@@ -602,7 +600,7 @@ export default function Home() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
                 <div className="lg:col-span-5">
-                  <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Investing Beyond Financial Markets</span>
+                  <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Focused on Afghanistan</span>
                   <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-slate-900 uppercase tracking-tight">
                     Building Economic Infrastructure That Creates Long-Term Value.
                   </h2>
@@ -610,35 +608,35 @@ export default function Home() {
                 </div>
                 <div className="lg:col-span-7">
                   <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-700">
-                    We invest in productive assets that generate real economic value through agriculture, renewable energy, logistics, and infrastructure. By combining strategic capital with AI-powered operations, we build scalable businesses designed for sustainable growth.
+                    Hamedia Investments develops and manages productive ventures that strengthen Afghanistan&apos;s core economy—across agriculture, renewable energy, logistics, and essential infrastructure. By combining on-the-ground execution with AI-powered operations, we build scalable businesses designed for sustainable growth.
                   </p>
                 </div>
               </div>
 
               <div className="max-w-3xl mb-8">
-                <h3 className="text-xl font-bold uppercase text-slate-900">Why Investors Choose Hamedia</h3>
+                <h3 className="text-xl font-bold uppercase text-slate-900">What Defines Hamedia</h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[
                   {
                     title: "Real Assets",
-                    text: "Capital is invested in physical infrastructure, equipment, and productive assets.",
+                    text: "Projects are anchored in physical infrastructure, equipment, and productive assets.",
                     icon: Building,
                   },
                   {
                     title: "Operational Revenue",
-                    text: "Value is driven by business performance—not market speculation.",
+                    text: "Value is driven by real business performance—not market speculation.",
                     icon: TrendingUp,
                   },
                   {
                     title: "Technology Driven",
-                    text: "AI, automation, and real-time analytics optimize operations.",
+                    text: "AI, automation, and real-time analytics optimize daily operations.",
                     icon: Cpu,
                   },
                   {
-                    title: "Professional Management",
-                    text: "Hamedia Agency provides 24/7 operational support and oversight.",
+                    title: "Global Support",
+                    text: "Hamedia Agency provides 24/7 operational oversight across the US, Philippines, and Kabul.",
                     icon: Users,
                   },
                 ].map((item, idx) => {
@@ -659,19 +657,19 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 4. Why Hamedia Comparison Table (DARK GREY - REVAMP) */}
+          {/* 4. Our Approach Comparison Table (DARK GREY - REVAMP) */}
           <section id="why-hamedia" className="py-24 bg-[#1e1e1e] text-white border-b border-white/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Why Hamedia</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Our Approach</span>
                 <h2 className="text-3xl sm:text-4xl font-black leading-tight text-white uppercase tracking-tight">
-                  We Invest in Businesses. Not Speculation.
+                  We Build Real Businesses. Not Speculation.
                 </h2>
               </div>
 
               <div className="max-w-4xl mx-auto bg-[#282828] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl">
                 <div className="grid grid-cols-2 gap-4 pb-6 border-b border-white/10 font-sans text-xs sm:text-sm font-black uppercase tracking-wider">
-                  <div className="text-white">Traditional Investments</div>
+                  <div className="text-white">Speculative Models</div>
                   <div className="text-[#10a5b2]">Hamedia Investments</div>
                 </div>
 
@@ -703,23 +701,56 @@ export default function Home() {
           <section id="pipelines" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Active & Upcoming Ventures</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Our Afghanistan Projects</span>
                 <h2 className="text-3xl sm:text-4xl font-black leading-tight text-slate-900 uppercase tracking-tight">Building Across Essential Industries</h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="flex flex-wrap justify-center gap-8">
                 {/* Project 1 */}
-                <div className="p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                <div className="relative w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                  {/* Top-Right External Link Arrow with Hover Website Preview */}
+                  <div className="group/preview absolute top-6 right-6 z-30">
+                    <a
+                      href="https://arghandabdairy.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Visit Arghandab Dairy Farm website (arghandabdairy.com)"
+                      className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#10a5b2] text-slate-600 hover:text-white border border-slate-200 hover:border-[#10a5b2] flex items-center justify-center transition-all duration-300 shadow-sm"
+                    >
+                      <ArrowUpRight className="w-4 h-4 group-hover/preview:translate-x-0.5 group-hover/preview:-translate-y-0.5 transition-transform duration-200" />
+                    </a>
+
+                    {/* Floating Website Preview Popover (appears above-right on hover) */}
+                    <div className="pointer-events-none absolute bottom-full right-0 mb-3 md:left-full md:right-auto md:ml-3 md:mb-2 w-72 sm:w-80 z-50 opacity-0 scale-95 translate-y-2 group-hover/preview:opacity-100 group-hover/preview:scale-100 group-hover/preview:translate-y-0 transition-all duration-200 ease-out origin-bottom-right md:origin-bottom-left">
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5">
+                        <div className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 border-b border-slate-200">
+                          <span className="w-2 h-2 rounded-full bg-slate-300" />
+                          <span className="w-2 h-2 rounded-full bg-slate-300" />
+                          <span className="w-2 h-2 rounded-full bg-slate-300" />
+                          <span className="ml-2 text-[10px] font-mono text-slate-500 truncate">arghandabdairy.com</span>
+                        </div>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                          <img
+                            src="/images/arghandab-preview.png"
+                            alt="Preview of arghandabdairy.com website"
+                            className="w-full h-full object-cover object-top"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <div>
                     <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
                       <Wheat className="w-6 h-6" />
                     </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">AgriTech & Livestock</span>
+                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">AgriTech &amp; Livestock</span>
                     <h4 className="text-xl font-bold mb-3 text-slate-900">Arghandab Dairy Farm</h4>
                     <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      Integrated dairy and livestock operation focused on sustainable production and herd expansion.
+                      Integrated dairy and livestock operation in Afghanistan focused on sustainable production and herd expansion.
                     </p>
                   </div>
+
                   <div className="flex justify-between items-center border-t border-slate-200 pt-4">
                     <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Status: Active</span>
                     <span className="text-xs font-black text-[#10a5b2]">Flagship Venture</span>
@@ -727,7 +758,43 @@ export default function Home() {
                 </div>
 
                 {/* Project 2 */}
-                <div className="p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                  <div>
+                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
+                      <Flame className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Clean Bioenergy</span>
+                    <h4 className="text-xl font-bold mb-3 text-slate-900">Afghanistan Biogas Initiative</h4>
+                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
+                      Converting agricultural and organic waste into clean, renewable biogas energy and nutrient-rich fertilizer to power farms and local communities.
+                    </p>
+                  </div>
+                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
+                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Status: Development</span>
+                    <span className="text-xs font-black text-[#10a5b2]">Waste-to-Energy</span>
+                  </div>
+                </div>
+
+                {/* Project 3 */}
+                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                  <div>
+                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
+                      <ClipboardList className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Digital Governance</span>
+                    <h4 className="text-xl font-bold mb-3 text-slate-900">Afghanistan Licensing Portal</h4>
+                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
+                      Government-facing digital licensing platform built to modernize registration, regulatory workflows, and public-sector compliance in Afghanistan.
+                    </p>
+                  </div>
+                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
+                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Status: Development</span>
+                    <span className="text-xs font-black text-[#10a5b2]">GovTech Platform</span>
+                  </div>
+                </div>
+
+                {/* Project 4 */}
+                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
                   <div>
                     <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
                       <Zap className="w-6 h-6" />
@@ -744,13 +811,13 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Project 3 */}
-                <div className="p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
+                {/* Project 5 */}
+                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
                   <div>
                     <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
                       <Store className="w-6 h-6" />
                     </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Storage & Logistics</span>
+                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Storage &amp; Logistics</span>
                     <h4 className="text-xl font-bold mb-3 text-slate-900">Cold Chain Storage Network</h4>
                     <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
                       Temperature-controlled facilities improving food preservation and regional distribution.
@@ -859,10 +926,10 @@ export default function Home() {
                   <Sprout className="w-4 h-4 text-[#10a5b2]" /> Our Philosophy
                 </span>
                 <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-[1.1] text-white uppercase tracking-tight mb-6">
-                  Invest in What the World Will <span className="text-[#10a5b2]">Always Need</span>.
+                  Building What Communities Will <span className="text-[#10a5b2]">Always Need</span>.
                 </h2>
                 <p className="font-sans text-base sm:text-lg leading-relaxed text-slate-300">
-                  Food, energy, infrastructure, and logistics remain essential regardless of market cycles. Hamedia focuses on industries with enduring demand, creating resilient opportunities for long-term growth.
+                  Food, energy, infrastructure, and logistics remain essential in Afghanistan regardless of market cycles. Hamedia focuses on foundational sectors with enduring local demand, building resilient enterprises for long-term impact.
                 </p>
               </div>
 
@@ -919,12 +986,12 @@ export default function Home() {
           <section id="ventures" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-5xl mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Target Industries</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Focus Sectors in Afghanistan</span>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-black leading-tight text-slate-900 uppercase tracking-tight sm:whitespace-nowrap">
                   Diversified Across Essential Markets
                 </h2>
                 <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-600 max-w-3xl">
-                  Together, these industries create a diversified ecosystem built for sustainable growth.
+                  Together, these industries create a diversified ecosystem built for sustainable growth across Afghanistan.
                 </p>
               </div>
 
@@ -1052,23 +1119,23 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 9. Investment Allocation Model (LIGHT 2) */}
+          {/* 9. Operational Framework (LIGHT 2) */}
           <section id="model" className="py-24 bg-white text-slate-900 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Investment Framework</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Operational Framework</span>
                 <h2 className="text-3xl sm:text-4xl font-black leading-tight text-slate-900 uppercase tracking-tight">
-                  How Your Capital Creates Value
+                  How Our Projects Are Built
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
                 <div className="hidden md:block absolute top-[40px] left-[15%] right-[15%] h-0.5 bg-slate-200" />
                 {[
-                  { num: 1, title: "Platform Development", text: "Founders establish infrastructure, systems, and operations." },
-                  { num: 2, title: "Asset Acquisition", text: "Capital is deployed into productive, revenue-generating assets." },
-                  { num: 3, title: "Operations", text: "Hamedia Agency manages daily operations using AI and experienced teams." },
-                  { num: 4, title: "Growth", text: "Business performance drives long-term expansion and investor value." }
+                  { num: 1, title: "Platform Development", text: "Founders establish local infrastructure, systems, and on-the-ground operations." },
+                  { num: 2, title: "Asset Deployment", text: "Projects are built around productive, revenue-generating physical assets." },
+                  { num: 3, title: "Operations", text: "Hamedia Agency manages daily operations using AI and experienced global teams." },
+                  { num: 4, title: "Long-Term Growth", text: "Operational performance drives sustainable expansion and lasting economic value." }
                 ].map((step, sIdx) => (
                   <div key={sIdx} className="flex flex-col items-center text-center relative z-10">
                     <div className="w-16 h-16 border-2 border-[#10a5b2] bg-[#FAF7F2] flex items-center justify-center font-sans text-xl font-black mb-4 shadow-md rounded-2xl text-[#10a5b2]">
@@ -1130,12 +1197,12 @@ export default function Home() {
           <section id="transparency" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-5xl mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Investor Transparency</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Transparency &amp; Governance</span>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-black leading-tight text-slate-900 uppercase tracking-tight sm:whitespace-nowrap">
                   Confidence Through Accountability.
                 </h2>
                 <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-600 max-w-3xl">
-                  Investors receive structured reporting and ongoing visibility into operational performance through:
+                  Every Afghanistan venture is built with structured reporting and ongoing visibility into operational performance through:
                 </p>
               </div>
 
@@ -1163,16 +1230,16 @@ export default function Home() {
           <section id="faq" className="py-24 bg-white text-slate-900 border-b border-slate-200">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Investor FAQ</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Common Questions</span>
                 <h2 className="font-sans text-3xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight">
-                  Answers to Common Investor Questions
+                  Learn More About Our Model
                 </h2>
               </div>
               <div className="space-y-4">
                 {[
                   {
-                    question: "Why invest with Hamedia?",
-                    answer: "Hamedia deploys capital directly into productive physical assets (agricultural livestock, solar energy grids, logistics storage nodes) managed by 24/7 AI-enhanced remote agency operators, prioritizing long-term asset growth over speculative market volatility."
+                    question: "What does Hamedia Investments focus on?",
+                    answer: "Hamedia develops and operates tangible physical-asset ventures in Afghanistan—spanning agriculture, renewable energy, logistics, and essential infrastructure—supported 24/7 by AI-enhanced operational teams."
                   },
                   {
                     question: "How is capital allocated?",
@@ -1221,30 +1288,30 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 13. Final Call to Action & Calculator / Contact Form (DARK GREY - REVAMP) */}
+          {/* 13. Connect & Project Simulator / Contact Form (DARK GREY - REVAMP) */}
           <section id="contact" className="py-24 bg-[#1e1e1e] text-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Investor Relations</span>
+                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Connect With Us</span>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white uppercase tracking-tight">
-                  Invest in Businesses That Build the Future.
+                  Building Businesses That Shape Afghanistan&apos;s Future.
                 </h2>
                 <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-300 max-w-2xl mx-auto">
-                  Hamedia Investments combines tangible assets, intelligent operations, and essential industries into a platform designed for sustainable, long-term growth. Partner with us to build businesses that create lasting economic value.
+                  Hamedia Investments combines tangible assets, intelligent operations, and essential industries across Afghanistan into a platform designed for sustainable, long-term growth. Reach out to learn more about our active projects and roadmap.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
                   <a 
                     href="#contact-form" 
                     className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl shadow-lg hover:shadow-cyan-500/20 transition-all duration-300"
                   >
-                    Schedule an Investor Consultation
+                    Connect With Our Team
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </a>
                   <a 
                     href="#contact-form" 
                     className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase border border-white/20 hover:border-[#10a5b2] text-white hover:text-[#10a5b2] bg-white/5 backdrop-blur-sm rounded-xl transition-all duration-300"
                   >
-                    Download the Investor Prospectus
+                    Request Project Overview
                   </a>
                 </div>
               </div>

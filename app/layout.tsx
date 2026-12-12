@@ -45,17 +45,17 @@ const cooper = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://hamediainvestment.com"),
   title: {
-    default: "Hamedia Investments | Asset-Backed Opportunities in Afghanistan",
+    default: "Hamedia Investments | Building Essential Ventures in Afghanistan",
     template: "%s | Hamedia Investments",
   },
   description:
-    "Hamedia Investments is a pioneering investment arm in Afghanistan. We structure passive economic participation opportunities in local, productive ventures, starting with the Arghandab Dairy Farm.",
+    "Hamedia Investments develops and operates tangible real-asset projects across Afghanistan—spanning agriculture, renewable energy, logistics, and essential infrastructure.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Hamedia Investments | Building Afghanistan's Future",
-    description: "Asset-backed growth and passive livestock participation in Afghanistan.",
+    description: "Showcasing Hamedia Investments' real-asset projects across agriculture, renewable energy, and essential infrastructure in Afghanistan.",
     url: "https://hamediainvestment.com",
     siteName: "Hamedia Investments",
     locale: "en_US",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Hamedia Investments",
-    description: "Asset-backed growth and passive livestock participation in Afghanistan.",
+    description: "Showcasing Hamedia Investments' real-asset projects across Afghanistan.",
   },
   robots: {
     index: true,
@@ -86,16 +86,17 @@ const jsonLd = {
   "name": "Hamedia Investments",
   "url": "https://hamediainvestment.com",
   "logo": "https://hamediainvestment.com/logo-preview.png",
-  "description": "Hamedia Investments is an agricultural and livestock investment arm in Kandahar, Afghanistan.",
+  "description": "Hamedia Investments develops and operates real-asset projects across Afghanistan, with global presence in the United States, the Philippines, and Kabul.",
+  "email": "info@hamediaagency.com",
   "address": {
     "@type": "PostalAddress",
-    "addressRegion": "Kandahar",
+    "addressLocality": "Kabul",
     "addressCountry": "Afghanistan"
   },
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+1-949-299-6263",
-    "contactType": "investor relations"
+    "email": "info@hamediaagency.com",
+    "contactType": "general inquiries"
   }
 };
 
