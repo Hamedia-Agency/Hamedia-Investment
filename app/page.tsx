@@ -21,7 +21,7 @@ const APPROACH_STEPS = [
   },
   {
     num: "02",
-    title: "Plan the investment",
+    title: "Plan the venture",
     body: "We separate current assets from proposed spending. At Arghandab, this means distinguishing the operating farm from planned livestock, processing and power investments.",
   },
   {
@@ -138,7 +138,7 @@ export default function Home() {
             <SectionTag label="AFGHAN INVESTMENT COMPANY" dark />
 
             <h1 className="text-[44px] sm:text-[62px] lg:text-[74px] font-bold leading-[1.04] tracking-[-0.04em] text-white mb-6">
-              Investing in
+              Building
               <br />
               Afghanistan&apos;s
               <br />
@@ -146,7 +146,7 @@ export default function Home() {
             </h1>
 
             <p className="text-base sm:text-lg leading-[1.6] text-[#dce5f0] mb-10 max-w-xl">
-              Hamedia Investments brings capital, operating expertise, and local teams together to build businesses in Afghanistan&apos;s technology, agriculture, and energy sectors.
+              Hamedia Investments brings operating expertise, technology, and local teams together to build real businesses across Afghanistan&apos;s technology, agriculture, and energy sectors.
             </p>
 
             <div className="flex flex-wrap items-center gap-6">
@@ -173,9 +173,9 @@ export default function Home() {
       <section id="sectors" className="py-20 sm:py-28 bg-white border-b border-[#dde4ed]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-14">
-            <SectionTag label="INVESTMENT SECTORS" />
+            <SectionTag label="FOCUS SECTORS" />
             <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-[#081e39]">
-              Where we invest
+              Where we build
             </h2>
           </div>
 
@@ -225,7 +225,7 @@ export default function Home() {
             <div className="lg:col-span-5">
               <SectionTag label="OUR APPROACH" dark />
               <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-white mb-6">
-                How we develop an investment
+                How we develop a venture
               </h2>
               <p className="text-sm sm:text-base leading-relaxed text-[#ccdae8] mb-8">
                 Every project follows a disciplined, staged process—starting with on-the-ground feasibility and local pilot operations before scaling across provinces.
@@ -565,7 +565,7 @@ export default function Home() {
               onClick={() => openModal("inquiry")}
               className="inline-flex items-center justify-center px-6 py-3.5 text-sm font-bold bg-white hover:bg-[#eff4f8] text-[#061e39] transition-colors group"
             >
-              Investor inquiries
+              General &amp; partner inquiries
               <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
             <button
@@ -602,7 +602,7 @@ export default function Home() {
                 <div className="mb-4">
                   <div className="w-[29px] h-[3px] bg-[#ffbd43] mb-2.5" />
                   <h3 className="text-2xl font-bold tracking-[-0.02em] text-[#081e39]">
-                    {modalMode === "inquiry" ? "Investor inquiry" : "Propose a project"}
+                    {modalMode === "inquiry" ? "Partner & project inquiry" : "Propose a project"}
                   </h3>
                   <p className="text-xs text-[#4e647b] mt-1">
                     Or email us directly at{" "}
