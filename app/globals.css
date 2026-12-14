@@ -54,8 +54,8 @@
 
 /* Base Styles */
 :root {
-  --background: var(--color-brand-cream);
-  --foreground: var(--color-brand-charcoal);
+  --background: #ffffff;
+  --foreground: #081e39;
 }
 
 body {
@@ -64,15 +64,22 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Apply serif font to headings */
+/* Clean institutional sans-serif headings */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 700;
 }
 
 /* Smooth Scrolling */
 html {
   scroll-behavior: smooth;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 }
 
 @layer utilities {

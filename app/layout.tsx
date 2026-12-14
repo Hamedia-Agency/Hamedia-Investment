@@ -120,7 +120,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${montserrat.variable} ${cooper.variable} bg-[#1e1e1e] text-brand-charcoal antialiased font-sans`}
+        className={`${montserrat.variable} ${cooper.variable} bg-white text-[#081e39] antialiased font-sans`}
         suppressHydrationWarning
       >
         <Providers>

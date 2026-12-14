@@ -1,1336 +1,732 @@
 "use client";
 
 import React, { useState } from "react";
-import { HamediaLogo } from "@/components/ui/HamediaLogo";
-import { 
-  ArrowRight, 
-  TrendingUp, 
-  Sprout, 
-  ShieldCheck, 
-  Users, 
-  Building,
-  CheckCircle,
-  Activity,
-  Calculator,
-  ChevronDown,
-  Mail,
-  Phone,
-  HelpCircle,
-  UtensilsCrossed,
+import Link from "next/link";
+import {
+  ArrowRight,
   ArrowUpRight,
-  BookOpen,
-  Send,
-  Layers,
+  X,
+  CheckCircle2,
   MapPin,
-  ClipboardList,
-  Flame,
-  Award,
-  Bot,
-  Truck,
-  Cpu,
-  Home as HomeIcon,
-  Wheat,
-  Zap,
-  Store
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { useDesign, DesignVariant, StructureVariant } from "@/components/providers/DesignContext";
 import { cn } from "@/lib/utils";
+import { PROJECTS, SectorFilter } from "@/lib/projects";
 
-// FAQ type definition
-interface FAQItem {
-  question: string;
-  answer: string;
+const APPROACH_STEPS = [
+  {
+    num: "01",
+    title: "Assess local needs",
+    body: "We start with the people who will use the service. For business licensing, that means understanding what applicants submit and how staff review each case.",
+  },
+  {
+    num: "02",
+    title: "Plan the investment",
+    body: "We separate current assets from proposed spending. At Arghandab, this means distinguishing the operating farm from planned livestock, processing and power investments.",
+  },
+  {
+    num: "03",
+    title: "Build with local teams",
+    body: "We work with the people responsible for daily operations to define responsibilities, document procedures and identify where software can reduce manual work.",
+  },
+  {
+    num: "04",
+    title: "Review progress",
+    body: "We compare the work completed with the next milestone. For projects under study, the decision may be to revise the plan or wait for stronger evidence.",
+  },
+];
+
+const SECTORS = [
+  {
+    title: "Technology & Systems",
+    slug: "technology",
+    filter: "Technology" as SectorFilter,
+    summary:
+      "Digital platforms and government-facing software simplifying public licensing, record-keeping, and everyday operational workflows.",
+    image: "/images/sector-tech.jpg",
+  },
+  {
+    title: "Agriculture & Dairy",
+    slug: "agriculture",
+    filter: "Agriculture" as SectorFilter,
+    summary:
+      "Operating Arghandab Dairy Farm in Kandahar and developing two additional regional dairy projects in Mazar and Kabul.",
+    image: "/images/sector-agriculture.jpg",
+  },
+  {
+    title: "Energy & Infrastructure",
+    slug: "energy",
+    filter: "Energy" as SectorFilter,
+    summary:
+      "Dependable local energy systems—from on-site farm power to municipal biogas—strengthening essential operations across Afghanistan.",
+    image: "/images/sector-energy.jpg",
+  },
+];
+
+function SectionTag({ label, dark = false }: { label: string; dark?: boolean }) {
+  return (
+    <div className="mb-4">
+      <div className="w-[29px] h-[3px] bg-[#ffbd43] mb-3" />
+      <span
+        className={cn(
+          "block font-sans text-[12px] font-bold uppercase tracking-[1.6px]",
+          dark ? "text-[#ccdae8]" : "text-[#124dce]"
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
 }
 
 export default function Home() {
-  const { theme, structure } = useDesign();
+  const [activeFilter, setActiveFilter] = useState<SectorFilter>("All");
+  const [openSteps, setOpenSteps] = useState<number[]>([0]);
+  const [modalMode, setModalMode] = useState<"inquiry" | "proposal" | null>(null);
 
-  // --- SHARED STATE ---
-  const [investmentAmount, setInvestmentAmount] = useState<number>(50000);
-  const [selectedProfile, setSelectedProfile] = useState<"balanced" | "arghandab" | "solar" | "logistics">("balanced");
-  const exchangeRate = 65; // AFN per USD
-
-  // Calculations based on portfolio prospectus
-  const getProfileData = () => {
-    switch (selectedProfile) {
-      case "arghandab":
-        return {
-          name: "Arghandab Flagship",
-          yieldRate: 0.148,
-          payback: 6.0,
-          unitName: "Dairy Assets Funded",
-          unitCost: 5500,
-        };
-      case "solar":
-        return {
-          name: "Solar Infrastructure",
-          yieldRate: 0.125,
-          payback: 7.0,
-          unitName: "Solar Capacity Modules",
-          unitCost: 8000,
-        };
-      case "logistics":
-        return {
-          name: "Cold-Chain Logistics",
-          yieldRate: 0.162,
-          payback: 5.0,
-          unitName: "Cold Storage Nodes",
-          unitCost: 6000,
-        };
-      case "balanced":
-      default:
-        return {
-          name: "Balanced Growth",
-          yieldRate: 0.155,
-          payback: 5.5,
-          unitName: "Diversified Venture Assets",
-          unitCost: 5000,
-        };
-    }
+  const toggleStep = (idx: number) => {
+    setOpenSteps((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
   };
-
-  const profile = getProfileData();
-  const totalAnnualCashFlowUsd = Math.round(investmentAmount * profile.yieldRate);
-  const fundedUnits = Math.round((investmentAmount / profile.unitCost) * 10) / 10;
-
-  // Contact Form States
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
+  const [submitted, setSubmitted] = useState(false);
+  const [formState, setFormState] = useState({
     name: "",
     email: "",
-    phone: "",
-    interest: "project-overview",
+    project: "Arghandab Dairy Farm",
+    proposalTitle: "",
     message: "",
   });
 
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  const filteredProjects =
+    activeFilter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.sector === activeFilter);
+
+  const openModal = (mode: "inquiry" | "proposal") => {
+    setSubmitted(false);
+    setModalMode(mode);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleModalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
-    toast.success("Thank you for reaching out! Our team will follow up with you shortly.");
+    setSubmitted(true);
+    toast.success("Message received. Our team will respond via info@hamediaagency.com.");
   };
-
-  // FAQ State
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const faqs: FAQItem[] = [
-    {
-      question: "Do I acquire equity in the business or ownership of the land?",
-      answer: "No. The Economic Participation Model is structured so that investor capital goes directly to purchasing active operational inventory (such as livestock herd lines or energy components). You receive an Economic Participation Certificate giving you a contractual interest in the net benefits generated by that specific asset line. The land, physical facilities, and corporate entities remain 100% owned and controlled by the founders."
-    },
-    {
-      question: "What is the minimum term of the investment and exit process?",
-      answer: "The minimum intended term is 2.5 years to allow the project's assets to mature and stabilize. However, you can request divestment after 1 year. The company intends to accommodate divestment requests within 90 days, calculating your exit value based on your contractual interest in the current market value of the assets."
-    },
-    {
-      question: "How are project assets tracked and reported?",
-      answer: "We employ modern digital tracking technology. For livestock, every animal receives a digital RFID ear tag; for logistics and energy projects, smart flow meters and GPS trackers report directly to our cloud ledger. Investors receive regular operational summaries, yield logs, and are welcome to conduct site inspections."
-    },
-    {
-      question: "How are direct operating costs accounted for?",
-      answer: "Operating costs (such as feed, veterinary care, panel maintenance, or fuel) are charged directly to that specific project line. Net distributions are calculated after these direct costs are deducted from project revenue, ensuring investors do not subsidize unrelated general platform development."
-    },
-    {
-      question: "What operational risks are involved?",
-      answer: "Productive real-asset projects involve natural, biological, and market risks. Risk is shared proportionally. Because the investor holds a certificate interest in a specific asset line, both the company and the investor absorb outcomes matching that project's real performance."
-    }
-  ];
-
-  // --- THEME-SPECIFIC DESIGN TOKENS ---
-  interface ThemeStyles {
-    bodyBg: string;
-    textCharcoal: string;
-    textGray: string;
-    headingFont: string;
-    sectionHeadingClass: string;
-    subTitleClass: string;
-    dividerClass: string;
-    heroLeftBg: string;
-    heroRightBg: string;
-    heroTextClass: string;
-    heroGridClass: string;
-    accentText: string;
-    primaryBtn: string;
-    secondaryBtn: string;
-    badgeClass: string;
-    cardClass: string;
-    iconContainer: string;
-    checkIcon: string;
-    calcCardBg: string;
-    sliderAccent: string;
-    calcStatBg: string;
-    formBg: string;
-    inputClass: string;
-    formBtn: string;
-    faqClass: string;
-    slideLeftPanelBg: string;
-    cardOverlay: string;
-    cardBtnText: string;
-  }
-
-  const getThemeStyles = (): ThemeStyles => {
-    return {
-      bodyBg: "bg-[#1e1e1e]",
-      textCharcoal: "text-white",
-      textGray: "text-slate-300",
-      headingFont: "font-sans font-black tracking-tight",
-      sectionHeadingClass: "font-sans font-black tracking-tight text-[#10a5b2] uppercase",
-      subTitleClass: "text-[#10a5b2]",
-      dividerClass: "bg-[#10a5b2]",
-      // Hero specific
-      heroLeftBg: "bg-[#1e1e1e]",
-      heroRightBg: "bg-[#1e1e1e]",
-      heroTextClass: "font-sans font-black tracking-tight text-white uppercase",
-      heroGridClass: "border border-white/5",
-      accentText: "text-[#10a5b2]",
-      primaryBtn: "bg-[#10a5b2] hover:bg-[#0c8a94] text-white font-bold rounded-xl shadow-lg hover:shadow-cyan-500/20 transition-all border-0",
-      secondaryBtn: "border border-white/20 hover:border-[#10a5b2] text-white hover:text-[#10a5b2] bg-white/5 backdrop-blur-sm rounded-xl transition-all",
-      badgeClass: "bg-[#10a5b2]/15 text-[#10a5b2] border border-[#10a5b2]/25 rounded-full",
-      cardClass: "bg-[#282828] border border-white/10 rounded-2xl shadow-lg hover:shadow-2xl hover:border-[#10a5b2]/30 transition-all duration-300",
-      iconContainer: "bg-[#10a5b2]/15 text-[#10a5b2] border border-[#10a5b2]/20 rounded-xl",
-      checkIcon: "text-[#10a5b2]",
-      // Calculator specific
-      calcCardBg: "bg-[#282828] text-white rounded-2xl shadow-2xl border border-white/10",
-      sliderAccent: "accent-[#10a5b2]",
-      calcStatBg: "bg-white/5 border border-white/10 rounded-xl",
-      // Form specific
-      formBg: "bg-[#282828] border border-white/10 text-white rounded-2xl p-8 shadow-2xl",
-      inputClass: "bg-[#1e1e1e] border border-white/15 rounded-xl text-white placeholder:text-gray-400 focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2]",
-      formBtn: "bg-[#10a5b2] hover:bg-[#0c8a94] text-white font-bold rounded-xl shadow-lg transition-all",
-      faqClass: "bg-[#282828]/90 border border-white/10 rounded-xl text-white",
-      slideLeftPanelBg: "bg-[#282828] border border-white/10 rounded-xl text-white",
-      cardOverlay: "bg-gradient-to-b from-[#1e1e1e]/70 via-[#282828]/85 to-[#1e1e1e]/95",
-      cardBtnText: "text-[#10a5b2]"
-    };
-  };
-
-  const t = getThemeStyles();
-
-  // --- RENDER SECTIONS HELPER (For reusable components in deck & bento) ---
-
-  const renderCalculator = () => (
-    <div className={cn("p-6 sm:p-8 transition-all duration-500", t.calcCardBg)}>
-      <div className="flex items-center gap-2.5 mb-6">
-        <Calculator className={cn("w-6 h-6", t.accentText)} />
-        <h3 className={cn("font-serif text-lg sm:text-xl font-bold", theme === "oasis" && "tracking-widest")}>
-          Venture Portfolio Simulator
-        </h3>
-      </div>
-      <p className="font-sans text-xs text-brand-light-gray/80 mb-6 leading-relaxed">
-        Explore illustrative operational profiles across Hamedia's real-asset projects in Afghanistan:
-      </p>
-
-      {/* Profile Selector */}
-      <div className="mb-6 space-y-2">
-        <label className={cn("block font-serif text-[10px] sm:text-xs font-bold uppercase tracking-wider", t.accentText)}>
-          Select Project Profile
-        </label>
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { id: "balanced", label: "Balanced Growth" },
-            { id: "arghandab", label: "Arghandab Flagship" },
-            { id: "solar", label: "Solar Infrastructure" },
-            { id: "logistics", label: "Cold-Chain Logistics" },
-          ].map((prof) => (
-            <button
-              key={prof.id}
-              onClick={() => setSelectedProfile(prof.id as any)}
-              className={cn(
-                "px-3 py-2 text-[10px] sm:text-xs font-semibold rounded-lg border transition-all duration-300",
-                selectedProfile === prof.id
-                  ? (theme === "royal" ? "bg-[#10a5b2] text-white border-[#10a5b2] shadow-sm" :
-                     theme === "oasis" ? "bg-[#f2b03d] text-[#121214] border-[#f2b03d] shadow-sm" :
-                     "bg-[#e9595e] text-white border-[#e9595e] shadow-sm")
-                  : "bg-white/5 border-white/10 text-white hover:bg-white/10"
-              )}
-            >
-              {prof.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Slider */}
-      <div className="mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <label className={cn("font-serif text-[10px] sm:text-xs font-bold uppercase tracking-wider", t.accentText)}>
-            Illustrative Scale (USD)
-          </label>
-          <span className="font-sans text-base font-black text-white">
-            ${investmentAmount.toLocaleString()}
-          </span>
-        </div>
-        <input
-          type="range"
-          min="10000"
-          max="500000"
-          step="10000"
-          value={investmentAmount}
-          onChange={(e) => setInvestmentAmount(Number(e.target.value))}
-          className={cn("w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer", t.sliderAccent)}
-        />
-        <div className="flex justify-between text-[9px] font-sans text-brand-light-gray/40 mt-1">
-          <span>Min: $10k</span>
-          <span>Max: $500k</span>
-        </div>
-      </div>
-
-      {/* Outputs */}
-      <div className="space-y-4 mb-6">
-        <h4 className={cn("font-serif text-[10px] font-bold uppercase tracking-wider border-b pb-1", 
-          theme === "oasis" ? "text-brand-oasis-gold border-brand-oasis-gold/20" : "border-white/10", t.accentText
-        )}>
-          Venture Impact Metrics
-        </h4>
-        <div className="grid grid-cols-2 gap-3 text-center">
-          <div className={t.calcStatBg}>
-            <span className={cn("block font-sans text-base font-black", t.accentText)}>
-              {fundedUnits}
-            </span>
-            <span className="font-sans text-[8px] text-brand-light-gray/50 uppercase">{profile.unitName}</span>
-          </div>
-          <div className={t.calcStatBg}>
-            <span className={cn("block font-sans text-base font-black", t.accentText)}>
-              {profile.payback} Yrs
-            </span>
-            <span className="font-sans text-[8px] text-brand-light-gray/50 uppercase">Est. Payback</span>
-          </div>
-        </div>
-
-        <h4 className={cn("font-serif text-[10px] font-bold uppercase tracking-wider border-b pt-2 pb-1", 
-          theme === "oasis" ? "text-brand-oasis-gold border-brand-oasis-gold/20" : "border-white/10", t.accentText
-        )}>
-          Projected Financial Yield
-        </h4>
-        <div className="space-y-2 font-sans text-[11px] leading-relaxed">
-          <div className="flex justify-between">
-            <span className="text-brand-light-gray/70">Target Annual Yield:</span>
-            <span className="font-bold text-white">{(profile.yieldRate * 100).toFixed(1)}%</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-brand-light-gray/70">Allocation Profile:</span>
-            <span className="font-bold text-white">{profile.name}</span>
-          </div>
-          <div className="flex justify-between border-t border-white/10 pt-2 text-xs font-serif">
-            <span className={cn("font-bold", t.accentText)}>
-              Total Projected Cash-Flow:
-            </span>
-            <span className={cn("font-black", t.accentText)}>
-              ${totalAnnualCashFlowUsd.toLocaleString()} / Yr
-            </span>
-          </div>
-        </div>
-      </div>
-      <p className="font-sans text-[8px] text-brand-light-gray/40 leading-tight">
-        * Projections are illustrative based on current asset prospectus yields, net of direct remote operations bookkeeping and localized security costs.
-      </p>
-    </div>
-  );
-
-  const renderContactForm = () => (
-    <div className="w-full transition-all duration-500">
-      {!formSubmitted ? (
-        <form onSubmit={handleFormSubmit} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Full Name
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleFormChange}
-                required
-                className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
-                placeholder="John Doe"
-              />
-            </div>
-            <div>
-              <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Email Address
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleFormChange}
-                required
-                className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
-                placeholder="john@example.com"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Organization / Location (Optional)
-              </label>
-              <input
-                type="text"
-                name="phone"
-                value={formData.phone}
-                onChange={handleFormChange}
-                className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
-                placeholder="Company or City"
-              />
-            </div>
-            <div>
-              <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-                Topic of Interest
-              </label>
-              <select
-                name="interest"
-                value={formData.interest}
-                onChange={handleFormChange}
-                className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] transition-all"
-              >
-                <option value="project-overview">Afghanistan Projects Overview</option>
-                <option value="arghandab">Arghandab Dairy Farm</option>
-                <option value="partnerships">Partnerships & Operations</option>
-                <option value="general">General Inquiry</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-sans text-[10px] font-bold uppercase tracking-wider mb-1.5 text-slate-800">
-              Message
-            </label>
-            <textarea
-              name="message"
-              value={formData.message}
-              onChange={handleFormChange}
-              required
-              rows={4}
-              className="w-full px-4 py-3 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10a5b2] focus:border-[#10a5b2] resize-none transition-all"
-              placeholder="Tell us what you'd like to learn about Hamedia's projects in Afghanistan..."
-            />
-          </div>
-
-          <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center px-7 py-3.5 font-sans text-xs font-bold tracking-wider uppercase bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl shadow-lg transition-all duration-300 hover:-translate-y-0.5"
-            >
-              Submit Inquiry
-              <ArrowUpRight className="ml-1.5 w-4 h-4" />
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="text-center py-8 flex flex-col items-center justify-center">
-          <div className="w-14 h-14 flex items-center justify-center mb-4 rounded-full bg-[#10a5b2]/10 text-[#10a5b2]">
-            <CheckCircle className="w-7 h-7" />
-          </div>
-          <h3 className="font-sans text-lg font-bold mb-2 text-slate-900 uppercase">
-            Inquiry Submitted Successfully
-          </h3>
-          <p className="font-sans text-xs max-w-sm mb-6 leading-relaxed text-slate-600">
-            We have received your request. Our Investor Relations team will follow up via email at <strong>{formData.email}</strong>.
-          </p>
-          <button
-            onClick={() => setFormSubmitted(false)}
-            className="font-sans text-xs font-bold tracking-wider uppercase text-[#10a5b2] hover:underline"
-          >
-            Submit Another Inquiry
-          </button>
-        </div>
-      )}
-    </div>
-  );
 
   return (
-    <div className="w-full">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key="editorial"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="w-full"
-        >
-          {/* 1. Hero Section (DARK GREY - REVAMP) */}
-          <section className="relative overflow-hidden min-h-[90vh] pt-32 pb-20 flex items-center bg-[#1e1e1e] text-white border-b border-white/10">
-            {/* Background ambient lighting and grid */}
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#10a5b2]/20 blur-[140px] rounded-full" />
-              <div className="absolute top-1/3 -right-20 w-[400px] h-[400px] bg-[#10a5b2]/10 blur-[100px] rounded-full" />
-              <div className="absolute inset-0 bg-dots-white-10 opacity-10" />
-            </div>
+    <div className="w-full bg-white text-[#081e39] font-sans">
+      {/* 1. HERO SECTION (Deep Navy #061e39 + Left-Blended Afghanistan Landscape) */}
+      <section className="relative bg-[#061e39] text-white overflow-hidden">
+        {/* Right-side Kabul hillside & Hindu Kush photo blended seamlessly into #061e39 on the left */}
+        <div
+          className="absolute inset-y-0 right-0 w-full lg:w-[58%] bg-cover bg-center opacity-40 lg:opacity-90 pointer-events-none"
+          style={{
+            backgroundImage: "url('/images/hero-afghanistan.jpg')",
+          }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, #061e39 0%, #061e39 46%, rgba(6,30,57,0.72) 66%, rgba(6,30,57,0.28) 100%)",
+          }}
+        />
 
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-                
-                {/* Left Column: Hero Content */}
-                <div className="lg:col-span-7 flex flex-col justify-center">
-                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] font-bold tracking-widest uppercase mb-6 rounded-full bg-[#10a5b2]/15 text-[#10a5b2] border border-[#10a5b2]/25 w-fit">
-                    <MapPin className="w-4 h-4 text-[#10a5b2]" /> Afghanistan Venture &amp; Project Platform
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-36">
+          <div className="max-w-2xl">
+            <SectionTag label="AFGHAN INVESTMENT COMPANY" dark />
+
+            <h1 className="text-[44px] sm:text-[62px] lg:text-[74px] font-bold leading-[1.04] tracking-[-0.04em] text-white mb-6">
+              Investing in
+              <br />
+              Afghanistan&apos;s
+              <br />
+              future.
+            </h1>
+
+            <p className="text-base sm:text-lg leading-[1.6] text-[#dce5f0] mb-10 max-w-xl">
+              Hamedia Investments brings capital, operating expertise, and local teams together to build businesses in Afghanistan&apos;s technology, agriculture, and energy sectors.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-6">
+              <a
+                href="#portfolio"
+                className="inline-flex items-center justify-center px-6 py-3.5 text-sm font-bold bg-[#124dce] hover:bg-[#2665e8] text-white transition-colors duration-200 group"
+              >
+                Explore our portfolio
+                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </a>
+              <Link
+                href="/afghanistan"
+                className="inline-flex items-center text-sm font-bold text-white hover:text-[#ffbd43] transition-colors group"
+              >
+                Why Afghanistan
+                <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. SECTORS SECTION (Crisp White #ffffff) */}
+      <section id="sectors" className="py-20 sm:py-28 bg-white border-b border-[#dde4ed]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-14">
+            <SectionTag label="INVESTMENT SECTORS" />
+            <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-[#081e39]">
+              Where we invest
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {SECTORS.map((sec) => (
+              <Link
+                key={sec.title}
+                href={`/sectors/${sec.slug}`}
+                className="group flex flex-col border border-[#dde4ed] bg-white hover:border-[#124dce] transition-colors duration-200"
+              >
+                <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#061e39]">
+                  <img
+                    src={sec.image}
+                    alt={sec.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-[#061e39]/15 group-hover:bg-transparent transition-colors" />
+                </div>
+                <div className="p-6 flex flex-col flex-grow justify-between">
+                  <div>
+                    <h3 className="text-xl font-bold tracking-[-0.02em] text-[#081e39] group-hover:text-[#124dce] transition-colors mb-2.5">
+                      {sec.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[#465c72] mb-5">
+                      {sec.summary}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center text-xs font-bold uppercase tracking-[0.08em] text-[#124dce]">
+                    Explore sector
+                    <ArrowRight className="ml-1.5 w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </span>
-                  <h1 className="text-4xl sm:text-5xl lg:text-[52px] xl:text-[58px] font-black leading-[1.08] mb-6 text-white tracking-tight uppercase">
-                    Building the Future
-                    <br />
-                    <span className="text-[#10a5b2]">of Afghanistan.</span>
-                  </h1>
-                  <p className="font-sans text-base sm:text-lg font-bold text-slate-200 mb-4">
-                    Developing Agriculture, Renewable Energy, and Essential Infrastructure Across Afghanistan.
-                  </p>
-                  <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-300 mb-8 max-w-xl">
-                    Hamedia Investments builds and operates productive businesses across Afghanistan—from modern agriculture and renewable energy to logistics and essential infrastructure. Grounded in physical assets, AI-enhanced operations, and transparent governance, our focus is creating lasting operational value on the ground.
-                  </p>
-
-                  {/* Value Highlights */}
-                  <div className="grid grid-cols-2 gap-3 mb-8 max-w-lg">
-                    {[
-                      "Afghanistan-Focused Projects",
-                      "Tangible Physical Assets",
-                      "AI-Enhanced Operations",
-                      "Global Operational Presence"
-                    ].map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2.5 bg-[#282828] border border-white/10 rounded-xl">
-                        <CheckCircle className="w-4 h-4 text-[#10a5b2] flex-shrink-0" />
-                        <span className="font-sans text-xs font-bold text-slate-200">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <a 
-                      href="#pipelines" 
-                      className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 hover:-translate-y-0.5 group"
-                    >
-                      Explore Our Projects
-                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </a>
-                    <a 
-                      href="#about" 
-                      className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase border border-white/20 hover:border-[#10a5b2] text-white hover:text-[#10a5b2] bg-white/5 backdrop-blur-sm rounded-xl transition-all duration-300"
-                    >
-                      About Hamedia
-                    </a>
-                  </div>
                 </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                {/* Right Column: Hero Brand Showcase */}
-                <div className="lg:col-span-5 flex justify-center">
-                  <div className="w-full max-w-sm p-6 bg-[#282828] border border-white/10 backdrop-blur-md rounded-3xl shadow-2xl flex flex-col items-center text-center relative overflow-hidden group">
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#10a5b2]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                    
-                    <div className="w-full flex justify-center -mb-5">
-                      <HamediaLogo 
-                        variant="full" 
-                        iconClassName="h-44 sm:h-52 w-auto object-contain" 
-                        className="drop-shadow-md"
-                      />
-                    </div>
-
-                    <div className="w-full pt-4 border-t border-white/10 flex flex-col gap-2 text-center font-sans relative z-10">
-                      <span className="text-xs font-black tracking-widest text-[#10a5b2] uppercase">Afghanistan Project Portfolio</span>
-                      <p className="text-[11px] text-slate-300 leading-relaxed">
-                        On-the-ground ventures across Afghanistan backed by physical assets, digital telemetry, and operations in the US, Philippines, and Kabul.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </section>
-
-          {/* 2. Bonus Section: Who We Are (LIGHT 1) */}
-          <section className="py-20 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-14">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-2 text-[#10a5b2]">Who We Are</span>
-                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight">
-                  Real-World Execution Across Afghanistan
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  {
-                    title: "Real Asset Foundation",
-                    text: "Every project is anchored in tangible, productive infrastructure and equipment.",
-                    icon: ShieldCheck,
-                  },
-                  {
-                    title: "Operational Expertise",
-                    text: "AI-enhanced operations supported by teams in the US, Philippines, and Kabul.",
-                    icon: Bot,
-                  },
-                  {
-                    title: "Multi-Sector Impact",
-                    text: "Developing resilient businesses across agriculture, energy, and essential services.",
-                    icon: TrendingUp,
-                  },
-                  {
-                    title: "Transparency & Governance",
-                    text: "Clear reporting, digital tracking, and measurable operational performance.",
-                    icon: Activity,
-                  },
-                ].map((card, idx) => {
-                  const Icon = card.icon;
-                  return (
-                    <div key={idx} className="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm hover:border-[#10a5b2] transition-all duration-300">
-                      <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] mb-4 border border-[#10a5b2]/20">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <h3 className="font-sans text-base font-bold text-slate-900 mb-2 uppercase">{card.title}</h3>
-                      <p className="font-sans text-xs leading-relaxed text-slate-600">{card.text}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 3. Executive Vision Section (LIGHT 2) */}
-          <section id="about" className="py-24 bg-white text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
-                <div className="lg:col-span-5">
-                  <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Focused on Afghanistan</span>
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-slate-900 uppercase tracking-tight">
-                    Building Economic Infrastructure That Creates Long-Term Value.
-                  </h2>
-                  <div className="w-16 h-1 mt-6 bg-[#10a5b2]" />
-                </div>
-                <div className="lg:col-span-7">
-                  <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-700">
-                    Hamedia Investments develops and manages productive ventures that strengthen Afghanistan&apos;s core economy—across agriculture, renewable energy, logistics, and essential infrastructure. By combining on-the-ground execution with AI-powered operations, we build scalable businesses designed for sustainable growth.
-                  </p>
-                </div>
-              </div>
-
-              <div className="max-w-3xl mb-8">
-                <h3 className="text-xl font-bold uppercase text-slate-900">What Defines Hamedia</h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  {
-                    title: "Real Assets",
-                    text: "Projects are anchored in physical infrastructure, equipment, and productive assets.",
-                    icon: Building,
-                  },
-                  {
-                    title: "Operational Revenue",
-                    text: "Value is driven by real business performance—not market speculation.",
-                    icon: TrendingUp,
-                  },
-                  {
-                    title: "Technology Driven",
-                    text: "AI, automation, and real-time analytics optimize daily operations.",
-                    icon: Cpu,
-                  },
-                  {
-                    title: "Global Support",
-                    text: "Hamedia Agency provides 24/7 operational oversight across the US, Philippines, and Kabul.",
-                    icon: Users,
-                  },
-                ].map((item, idx) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={idx} className="p-6 bg-[#FAF7F2] border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between">
-                      <div>
-                        <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] mb-4 border border-[#10a5b2]/20">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <h4 className="font-sans text-sm font-bold mb-2 text-slate-900 uppercase">{item.title}</h4>
-                        <p className="font-sans text-xs leading-relaxed text-slate-600">{item.text}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 4. Our Approach Comparison Table (DARK GREY - REVAMP) */}
-          <section id="why-hamedia" className="py-24 bg-[#1e1e1e] text-white border-b border-white/10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Our Approach</span>
-                <h2 className="text-3xl sm:text-4xl font-black leading-tight text-white uppercase tracking-tight">
-                  We Build Real Businesses. Not Speculation.
-                </h2>
-              </div>
-
-              <div className="max-w-4xl mx-auto bg-[#282828] border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl">
-                <div className="grid grid-cols-2 gap-4 pb-6 border-b border-white/10 font-sans text-xs sm:text-sm font-black uppercase tracking-wider">
-                  <div className="text-white">Speculative Models</div>
-                  <div className="text-[#10a5b2]">Hamedia Investments</div>
-                </div>
-
-                <div className="divide-y divide-white/10 font-sans text-xs sm:text-sm">
-                  {[
-                    { traditional: "Market Dependent", hamedia: "Asset Backed" },
-                    { traditional: "Paper Assets", hamedia: "Physical Infrastructure" },
-                    { traditional: "Passive Holdings", hamedia: "Active Operations" },
-                    { traditional: "Limited Visibility", hamedia: "Transparent Reporting" },
-                    { traditional: "Speculative Growth", hamedia: "Long-Term Business Value" }
-                  ].map((row, idx) => (
-                    <div key={idx} className="grid grid-cols-2 gap-4 py-4 items-center">
-                      <div className="text-white flex items-center gap-2 font-medium">
-                        <span className="w-2 h-2 rounded-full bg-white/40 flex-shrink-0" />
-                        <span>{row.traditional}</span>
-                      </div>
-                      <div className="text-white font-bold flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-[#10a5b2] flex-shrink-0" />
-                        <span className="text-[#10a5b2]">{row.hamedia}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 5. Venture Pipelines Grid (LIGHT 1) */}
-          <section id="pipelines" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Our Afghanistan Projects</span>
-                <h2 className="text-3xl sm:text-4xl font-black leading-tight text-slate-900 uppercase tracking-tight">Building Across Essential Industries</h2>
-              </div>
-
-              <div className="flex flex-wrap justify-center gap-8">
-                {/* Project 1 */}
-                <div className="relative w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
-                  {/* Top-Right External Link Arrow with Hover Website Preview */}
-                  <div className="group/preview absolute top-6 right-6 z-30">
-                    <a
-                      href="https://arghandabdairy.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Visit Arghandab Dairy Farm website (arghandabdairy.com)"
-                      className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-[#10a5b2] text-slate-600 hover:text-white border border-slate-200 hover:border-[#10a5b2] flex items-center justify-center transition-all duration-300 shadow-sm"
-                    >
-                      <ArrowUpRight className="w-4 h-4 group-hover/preview:translate-x-0.5 group-hover/preview:-translate-y-0.5 transition-transform duration-200" />
-                    </a>
-
-                    {/* Floating Website Preview Popover (appears above-right on hover) */}
-                    <div className="pointer-events-none absolute bottom-full right-0 mb-3 md:left-full md:right-auto md:ml-3 md:mb-2 w-72 sm:w-80 z-50 opacity-0 scale-95 translate-y-2 group-hover/preview:opacity-100 group-hover/preview:scale-100 group-hover/preview:translate-y-0 transition-all duration-200 ease-out origin-bottom-right md:origin-bottom-left">
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5">
-                        <div className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 border-b border-slate-200">
-                          <span className="w-2 h-2 rounded-full bg-slate-300" />
-                          <span className="w-2 h-2 rounded-full bg-slate-300" />
-                          <span className="w-2 h-2 rounded-full bg-slate-300" />
-                          <span className="ml-2 text-[10px] font-mono text-slate-500 truncate">arghandabdairy.com</span>
-                        </div>
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                          <img
-                            src="/images/arghandab-preview.png"
-                            alt="Preview of arghandabdairy.com website"
-                            className="w-full h-full object-cover object-top"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
-                      <Wheat className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">AgriTech &amp; Livestock</span>
-                    <h4 className="text-xl font-bold mb-3 text-slate-900">Arghandab Dairy Farm</h4>
-                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      Integrated dairy and livestock operation in Afghanistan focused on sustainable production and herd expansion.
-                    </p>
-                  </div>
-
-                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
-                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Status: Active</span>
-                    <span className="text-xs font-black text-[#10a5b2]">Flagship Venture</span>
-                  </div>
-                </div>
-
-                {/* Project 2 */}
-                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
-                  <div>
-                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
-                      <Flame className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Clean Bioenergy</span>
-                    <h4 className="text-xl font-bold mb-3 text-slate-900">Afghanistan Biogas Initiative</h4>
-                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      Converting agricultural and organic waste into clean, renewable biogas energy and nutrient-rich fertilizer to power farms and local communities.
-                    </p>
-                  </div>
-                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Status: Development</span>
-                    <span className="text-xs font-black text-[#10a5b2]">Waste-to-Energy</span>
-                  </div>
-                </div>
-
-                {/* Project 3 */}
-                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
-                  <div>
-                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
-                      <ClipboardList className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Digital Governance</span>
-                    <h4 className="text-xl font-bold mb-3 text-slate-900">Afghanistan Licensing Portal</h4>
-                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      Government-facing digital licensing platform built to modernize registration, regulatory workflows, and public-sector compliance in Afghanistan.
-                    </p>
-                  </div>
-                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Status: Development</span>
-                    <span className="text-xs font-black text-[#10a5b2]">GovTech Platform</span>
-                  </div>
-                </div>
-
-                {/* Project 4 */}
-                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
-                  <div>
-                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
-                      <Zap className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Renewable Energy</span>
-                    <h4 className="text-xl font-bold mb-3 text-slate-900">Kandahar Solar Grid</h4>
-                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      5MW solar infrastructure supporting agricultural and industrial operations.
-                    </p>
-                  </div>
-                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
-                    <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Status: Development</span>
-                    <span className="text-xs font-black text-[#10a5b2]">5MW Capacity</span>
-                  </div>
-                </div>
-
-                {/* Project 5 */}
-                <div className="w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)] p-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col justify-between hover:border-[#10a5b2] transition-all duration-300">
-                  <div>
-                    <div className="w-12 h-12 flex items-center justify-center rounded-xl mb-5 text-[#10a5b2] bg-[#10a5b2]/10 border border-[#10a5b2]/20">
-                      <Store className="w-6 h-6" />
-                    </div>
-                    <span className="text-[10px] font-bold text-[#10a5b2] tracking-widest uppercase block mb-2">Storage &amp; Logistics</span>
-                    <h4 className="text-xl font-bold mb-3 text-slate-900">Cold Chain Storage Network</h4>
-                    <p className="font-sans text-xs leading-relaxed text-slate-600 mb-6">
-                      Temperature-controlled facilities improving food preservation and regional distribution.
-                    </p>
-                  </div>
-                  <div className="flex justify-between items-center border-t border-slate-200 pt-4">
-                    <span className="text-[10px] font-bold text-cyan-600 uppercase tracking-wider">Status: Engineering</span>
-                    <span className="text-xs font-black text-[#10a5b2]">Regional Hubs</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 6. The Hamedia Operations Engine (LIGHT 2) */}
-          <section id="operations" className="py-24 bg-white text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
-                <div className="lg:col-span-6 text-left">
-                  <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">The Hamedia Edge</span>
-                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight mb-6 text-slate-900 uppercase tracking-tight">
-                    AI-Powered Operations. Real-World Execution.
-                  </h2>
-                  <p className="font-sans text-sm sm:text-base leading-relaxed text-slate-600">
-                    Hamedia Agency combines experienced professionals with AI-powered technology to manage operations, optimize performance, and deliver real-time visibility across every venture.
-                  </p>
-                </div>
-
-                <div className="lg:col-span-6">
-                  <div className="p-8 sm:p-10 bg-[#092227] text-white border border-slate-200 rounded-3xl shadow-2xl">
-                    <h3 className="text-xl font-black mb-8 text-white uppercase tracking-wider">Performance Metrics</h3>
-                    <div className="grid grid-cols-2 gap-5 text-center font-sans">
-                      <div className="p-6 bg-[#0b2d34] rounded-2xl border border-white/10">
-                        <span className="block text-3xl font-black text-white mb-1">98%</span>
-                        <span className="text-[10px] uppercase font-bold text-slate-300">Task Accuracy</span>
-                      </div>
-                      <div className="p-6 bg-[#0b2d34] rounded-2xl border border-white/10">
-                        <span className="block text-3xl font-black text-white mb-1">24/7</span>
-                        <span className="text-[10px] uppercase font-bold text-slate-300">Business Support</span>
-                      </div>
-                      <div className="p-6 bg-[#0b2d34] rounded-2xl border border-white/10">
-                        <span className="block text-3xl font-black text-white mb-1">60%</span>
-                        <span className="text-[10px] uppercase font-bold text-slate-300">Lower Operating Costs</span>
-                      </div>
-                      <div className="p-6 bg-[#0b2d34] rounded-2xl border border-white/10">
-                        <span className="block text-3xl font-black text-white mb-1">500+</span>
-                        <span className="text-[10px] uppercase font-bold text-slate-300">Remote Professionals</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Core Capabilities */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="p-6 bg-[#FAF7F2] border border-slate-200 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] mb-4 border border-[#10a5b2]/20">
-                    <Bot className="w-5 h-5" />
-                  </div>
-                  <h4 className="font-sans text-sm font-bold text-slate-900 uppercase mb-3">AI Intelligence</h4>
-                  <ul className="space-y-2 font-sans text-xs text-slate-600">
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Predictive Analytics</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Supply Forecasting</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Automated Reporting</li>
-                  </ul>
-                </div>
-
-                <div className="p-6 bg-[#FAF7F2] border border-slate-200 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] mb-4 border border-[#10a5b2]/20">
-                    <Users className="w-5 h-5" />
-                  </div>
-                  <h4 className="font-sans text-sm font-bold text-slate-900 uppercase mb-3">24/7 Operations</h4>
-                  <ul className="space-y-2 font-sans text-xs text-slate-600">
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Administration</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Finance & Bookkeeping</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Logistics & Procurement</li>
-                  </ul>
-                </div>
-
-                <div className="p-6 bg-[#FAF7F2] border border-slate-200 rounded-2xl shadow-sm">
-                  <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] mb-4 border border-[#10a5b2]/20">
-                    <Activity className="w-5 h-5" />
-                  </div>
-                  <h4 className="font-sans text-sm font-bold text-slate-900 uppercase mb-3">Operational Visibility</h4>
-                  <ul className="space-y-2 font-sans text-xs text-slate-600">
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> RFID Asset Tracking</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Cloud Reporting</li>
-                    <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-[#10a5b2]" /> Performance Dashboards</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 7. Investment Philosophy (DARK GREY - REVAMP) */}
-          <section id="philosophy" className="py-24 bg-[#1e1e1e] text-white border-b border-white/10 relative overflow-hidden">
-            {/* Ambient Background Lighting */}
-            <div className="absolute inset-0 pointer-events-none">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-[#10a5b2]/15 blur-[150px] rounded-full" />
-              <div className="absolute inset-0 bg-dots-white-10 opacity-10" />
+      {/* 3. OUR APPROACH (Dark Navy Gradient + Interactive 4-Step Accordion) */}
+      <section
+        id="approach"
+        className="py-20 sm:py-28 text-white"
+        style={{ background: "linear-gradient(115deg, #06284b, #05182d)" }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="lg:col-span-5">
+              <SectionTag label="OUR APPROACH" dark />
+              <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-white mb-6">
+                How we develop an investment
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-[#ccdae8] mb-8">
+                Every project follows a disciplined, staged process—starting with on-the-ground feasibility and local pilot operations before scaling across provinces.
+              </p>
+              <Link
+                href="/process"
+                className="inline-flex items-center text-sm font-bold text-[#ffbd43] hover:text-white transition-colors group"
+              >
+                View the full process
+                <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] font-bold tracking-widest uppercase mb-4 rounded-full bg-[#10a5b2]/15 text-[#10a5b2] border border-[#10a5b2]/25">
-                  <Sprout className="w-4 h-4 text-[#10a5b2]" /> Our Philosophy
-                </span>
-                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-[1.1] text-white uppercase tracking-tight mb-6">
-                  Building What Communities Will <span className="text-[#10a5b2]">Always Need</span>.
-                </h2>
-                <p className="font-sans text-base sm:text-lg leading-relaxed text-slate-300">
-                  Food, energy, infrastructure, and logistics remain essential in Afghanistan regardless of market cycles. Hamedia focuses on foundational sectors with enduring local demand, building resilient enterprises for long-term impact.
-                </p>
-              </div>
-
-              {/* 4 Essential Pillars Card Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  {
-                    title: "Food & Agriculture",
-                    text: "Enduring, recession-resilient demand for primary food production, dairy, and livestock.",
-                    icon: Wheat,
-                    tag: "Essential Sector"
-                  },
-                  {
-                    title: "Renewable Energy",
-                    text: "Clean, reliable power generation powering regional utilities and industrial hubs.",
-                    icon: Zap,
-                    tag: "Essential Infrastructure"
-                  },
-                  {
-                    title: "Physical Infrastructure",
-                    text: "Tangible real-world facilities with built-in operational utility and land backing.",
-                    icon: HomeIcon,
-                    tag: "Essential Capital"
-                  },
-                  {
-                    title: "Cold-Chain Logistics",
-                    text: "Temperature-controlled distribution networks preserving regional food supplies.",
-                    icon: Truck,
-                    tag: "Essential Network"
-                  }
-                ].map((pillar, pIdx) => {
-                  const Icon = pillar.icon;
-                  return (
-                    <div 
-                      key={pIdx} 
-                      className="p-8 bg-[#282828] border border-white/10 rounded-3xl shadow-xl flex flex-col justify-between hover:border-[#10a5b2]/40 transition-all duration-300 hover:-translate-y-1 group"
-                    >
-                      <div>
-                        <div className="w-12 h-12 flex items-center justify-center rounded-2xl bg-[#10a5b2]/15 text-[#10a5b2] mb-6 border border-[#10a5b2]/20 group-hover:scale-110 transition-transform duration-300">
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <span className="text-[10px] font-bold text-[#10a5b2] uppercase tracking-widest block mb-2">{pillar.tag}</span>
-                        <h3 className="text-lg font-black text-white uppercase mb-3">{pillar.title}</h3>
-                        <p className="font-sans text-xs leading-relaxed text-slate-300">{pillar.text}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 8. Target Industries Grid (LIGHT 1) */}
-          <section id="ventures" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-5xl mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Focus Sectors in Afghanistan</span>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-black leading-tight text-slate-900 uppercase tracking-tight sm:whitespace-nowrap">
-                  Diversified Across Essential Markets
-                </h2>
-                <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-600 max-w-3xl">
-                  Together, these industries create a diversified ecosystem built for sustainable growth across Afghanistan.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  { 
-                    name: "Agriculture & Livestock", 
-                    bullets: [
-                      "Verifiable RFID livestock tracking",
-                      "Automated closed-loop hydroponics",
-                      "Daily output telemetry logs"
-                    ], 
-                    icon: Wheat, 
-                    bgImage: "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Renewable Energy", 
-                    bullets: [
-                      "5MW solar utility grid generation",
-                      "Smart energy storage management",
-                      "Verifiable real-time grid meter audits"
-                    ], 
-                    icon: Zap, 
-                    bgImage: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Food Processing", 
-                    bullets: [
-                      "Automated pasteurization flow meters",
-                      "Cold-chain temperature cloud ledger",
-                      "B2B client shipping dispatch terminals"
-                    ], 
-                    icon: UtensilsCrossed, 
-                    bgImage: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Transportation & Logistics", 
-                    bullets: [
-                      "AI-optimized cargo routing dispatch",
-                      "Real-time transport container tracking",
-                      "Fuel efficiency telemetry coordinates"
-                    ], 
-                    icon: Truck, 
-                    bgImage: "https://images.unsplash.com/photo-1516528387618-afa90b13e000?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Real Estate & Infrastructure", 
-                    bullets: [
-                      "Smart warehouse physical footprints",
-                      "AI construction timeline trackers",
-                      "Surveillance loops & safety audits"
-                    ], 
-                    icon: HomeIcon, 
-                    bgImage: "https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Technology & AI", 
-                    bullets: [
-                      "AI model server stack deployment",
-                      "24/7 technical help desks",
-                      "Automated cloud bookkeeper ledgers"
-                    ], 
-                    icon: Cpu, 
-                    bgImage: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Security & Monitoring", 
-                    bullets: [
-                      "Live CCTV remote staffing centers",
-                      "Asset access logs & security sweeps",
-                      "Automatic intrusion warning loops"
-                    ], 
-                    icon: ShieldCheck, 
-                    bgImage: "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=600&q=80" 
-                  },
-                  { 
-                    name: "Retail & Distribution", 
-                    bullets: [
-                      "Stock synchronization dispatch centers",
-                      "B2B client distribution facilities",
-                      "AI customer billing pipelines"
-                    ], 
-                    icon: Store, 
-                    bgImage: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80" 
-                  },
-                ].map((ind, iIdx) => {
-                  const Icon = ind.icon;
-                  return (
-                    <div key={iIdx} className="relative overflow-hidden rounded-2xl group flex flex-col justify-between p-6 text-white border border-white/20 aspect-[4/5] sm:aspect-[3/4] md:aspect-square shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#10a5b2]/50 hover:shadow-cyan-500/20">
-                      <div 
-                        className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-                        style={{ backgroundImage: `url(${ind.bgImage})` }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-b from-[#0c4d57]/70 via-[#092227]/85 to-[#051518]/95 backdrop-blur-[2px] transition-all duration-300 group-hover:via-[#092227]/75" />
-                      
-                      <div className="relative z-10 flex flex-col h-full justify-between">
-                        <div>
-                          <div className="w-10 h-10 flex items-center justify-center border border-white/30 bg-white/10 backdrop-blur-md rounded-xl mb-4 text-white shadow-sm">
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          
-                          <h3 className="text-sm sm:text-base font-black text-white tracking-wide uppercase">{ind.name}</h3>
-                          
-                          <ul className="space-y-1.5 mt-3">
-                            {ind.bullets.map((bullet, bIdx) => (
-                              <li key={bIdx} className="flex gap-2 items-start text-[10px] sm:text-[11px] text-white/90 leading-tight">
-                                <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 text-[#10a5b2] mt-0.5" />
-                                <span>{bullet}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <a 
-                          href="#contact" 
-                          className="mt-4 w-full py-2.5 bg-[#10a5b2] hover:bg-[#0c8a94] text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all duration-300 shadow-md uppercase tracking-wider group-hover:shadow-cyan-500/30"
-                        >
-                          Learn More <ArrowRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 9. Operational Framework (LIGHT 2) */}
-          <section id="model" className="py-24 bg-white text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Operational Framework</span>
-                <h2 className="text-3xl sm:text-4xl font-black leading-tight text-slate-900 uppercase tracking-tight">
-                  How Our Projects Are Built
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
-                <div className="hidden md:block absolute top-[40px] left-[15%] right-[15%] h-0.5 bg-slate-200" />
-                {[
-                  { num: 1, title: "Platform Development", text: "Founders establish local infrastructure, systems, and on-the-ground operations." },
-                  { num: 2, title: "Asset Deployment", text: "Projects are built around productive, revenue-generating physical assets." },
-                  { num: 3, title: "Operations", text: "Hamedia Agency manages daily operations using AI and experienced global teams." },
-                  { num: 4, title: "Long-Term Growth", text: "Operational performance drives sustainable expansion and lasting economic value." }
-                ].map((step, sIdx) => (
-                  <div key={sIdx} className="flex flex-col items-center text-center relative z-10">
-                    <div className="w-16 h-16 border-2 border-[#10a5b2] bg-[#FAF7F2] flex items-center justify-center font-sans text-xl font-black mb-4 shadow-md rounded-2xl text-[#10a5b2]">
-                      {step.num}
-                    </div>
-                    <h3 className="font-sans text-base font-bold mb-2 text-slate-900 uppercase">{step.title}</h3>
-                    <p className="font-sans text-xs leading-relaxed px-4 text-slate-600">{step.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 10. Why Investors Stay With Hamedia (DARK GREY - REVAMP) */}
-          <section id="value-creation" className="py-24 bg-[#1e1e1e] text-white border-b border-white/10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Long-Term Value Creation</span>
-                <h2 className="text-3xl sm:text-4xl font-black leading-tight text-white uppercase tracking-tight">
-                  Three Drivers of Sustainable Growth
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="p-8 bg-[#282828] border border-white/10 rounded-3xl shadow-xl">
-                  <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#10a5b2]/15 text-[#10a5b2] mb-6 border border-[#10a5b2]/20">
-                    <TrendingUp className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-3 text-white uppercase">Operational Cash Flow</h3>
-                  <p className="font-sans text-xs leading-relaxed text-slate-300">
-                    Revenue generated through active business operations.
-                  </p>
-                </div>
-
-                <div className="p-8 bg-[#282828] border border-white/10 rounded-3xl shadow-xl">
-                  <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#10a5b2]/15 text-[#10a5b2] mb-6 border border-[#10a5b2]/20">
-                    <Building className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-3 text-white uppercase">Asset Appreciation</h3>
-                  <p className="font-sans text-xs leading-relaxed text-slate-300">
-                    Growth in productive assets and infrastructure.
-                  </p>
-                </div>
-
-                <div className="p-8 bg-[#282828] border border-white/10 rounded-3xl shadow-xl">
-                  <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-[#10a5b2]/15 text-[#10a5b2] mb-6 border border-[#10a5b2]/20">
-                    <Award className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-3 text-white uppercase">Enterprise Value</h3>
-                  <p className="font-sans text-xs leading-relaxed text-slate-300">
-                    Long-term appreciation of the overall business.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 11. Transparency & Governance (LIGHT 1) */}
-          <section id="transparency" className="py-24 bg-[#FAF7F2] text-slate-900 border-b border-slate-200">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-5xl mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Transparency &amp; Governance</span>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-black leading-tight text-slate-900 uppercase tracking-tight sm:whitespace-nowrap">
-                  Confidence Through Accountability.
-                </h2>
-                <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-600 max-w-3xl">
-                  Every Afghanistan venture is built with structured reporting and ongoing visibility into operational performance through:
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                {[
-                  "Quarterly Updates",
-                  "Financial Summaries",
-                  "Project Milestones",
-                  "Asset Growth Reports",
-                  "Performance Dashboards",
-                  "Capital Deployment Reports"
-                ].map((feature, fIdx) => (
-                  <div key={fIdx} className="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm flex items-center gap-4">
-                    <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#10a5b2]/10 text-[#10a5b2] flex-shrink-0 border border-[#10a5b2]/20">
-                      <CheckCircle className="w-5 h-5" />
-                    </div>
-                    <span className="font-sans text-sm font-bold text-slate-900 uppercase">{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 12. Frequently Asked Questions (LIGHT 2) */}
-          <section id="faq" className="py-24 bg-white text-slate-900 border-b border-slate-200">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Common Questions</span>
-                <h2 className="font-sans text-3xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight">
-                  Learn More About Our Model
-                </h2>
-              </div>
-              <div className="space-y-4">
-                {[
-                  {
-                    question: "What does Hamedia Investments focus on?",
-                    answer: "Hamedia develops and operates tangible physical-asset ventures in Afghanistan—spanning agriculture, renewable energy, logistics, and essential infrastructure—supported 24/7 by AI-enhanced operational teams."
-                  },
-                  {
-                    question: "How is capital allocated?",
-                    answer: "100% of investor capital is allocated directly to acquiring productive, revenue-generating inventory and equipment. Founders cover all initial platform development and facilities out-of-pocket."
-                  },
-                  {
-                    question: "How are distributions structured?",
-                    answer: "Returns are structured through active operational cash flows, asset reproduction/growth appreciation, and verifiable enterprise value, distributed on a quarterly basis."
-                  },
-                  {
-                    question: "How is operational performance monitored?",
-                    answer: "Every physical asset is integrated with digital telemetry (RFID livestock tags, smart energy meters, cold-chain sensors) reporting directly to our cloud ledger, monitored 24/7 by Hamedia Agency staff."
-                  },
-                  {
-                    question: "What reporting do investors receive?",
-                    answer: "Investors receive quarterly performance updates, financial summaries, project milestones, asset growth reports, real-time performance dashboards, and capital deployment audits."
-                  },
-                  {
-                    question: "How is operational risk managed?",
-                    answer: "Risk is mitigated through physical asset backing, 24/7 remote monitoring, predictive AI analytics, and multi-industry diversification across essential sectors with enduring demand."
-                  }
-                ].map((faq, idx) => (
-                  <div key={idx} className="bg-[#FAF7F2] border border-slate-200 rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
+            <div className="lg:col-span-7 divide-y divide-white/15 border-t border-b border-white/15">
+              {APPROACH_STEPS.map((step, idx) => {
+                const isOpen = openSteps.includes(idx);
+                return (
+                  <div key={step.num} className="py-6">
                     <button
-                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                      className="w-full flex items-center justify-between p-6 text-left font-sans text-sm sm:text-base font-bold text-slate-900 hover:text-[#10a5b2] transition-colors duration-200"
+                      type="button"
+                      onClick={() => toggleStep(idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-4 text-left group"
                     >
-                      <span>{faq.question}</span>
-                      <ChevronDown className={cn("w-5 h-5 text-slate-400 transition-transform duration-300", openFaq === idx && "transform rotate-180 text-[#10a5b2]")} />
+                      <div className="flex items-baseline gap-5">
+                        <span className="font-mono text-[13px] font-bold text-[#ffcb66]">
+                          {step.num}
+                        </span>
+                        <span className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-white group-hover:text-[#ffbd43] transition-colors">
+                          {step.title}
+                        </span>
+                      </div>
+                      <span className="text-2xl font-light leading-none text-white/90 group-hover:text-[#ffbd43] transition-colors select-none flex-shrink-0 w-6 text-center">
+                        {isOpen ? "−" : "+"}
+                      </span>
                     </button>
-                    <AnimatePresence initial={false}>
-                      {openFaq === idx && (
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: "auto" }}
-                          exit={{ height: 0 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="p-6 pt-0 border-t border-slate-200 font-sans text-xs sm:text-sm leading-relaxed text-slate-600">{faq.answer}</div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {isOpen && (
+                      <p className="mt-3.5 pl-10 pr-8 text-sm sm:text-[15px] leading-[1.6] text-[#ccdae8]">
+                        {step.body}
+                      </p>
+                    )}
                   </div>
-                ))}
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. PROJECT PORTFOLIO (Filterable 5-Project List + Arghandab Hover Website Preview) */}
+      <section id="portfolio" className="py-20 sm:py-28 bg-white border-b border-[#dde4ed]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <SectionTag label="FIVE PROJECTS ACROSS AFGHANISTAN" />
+              <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-[#081e39]">
+                Our project portfolio
+              </h2>
+            </div>
+
+            {/* Interactive Sector Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-6 border-b border-[#dde4ed]">
+              {(["All", "Technology", "Agriculture", "Energy"] as SectorFilter[]).map(
+                (tab) => {
+                  const active = activeFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setActiveFilter(tab)}
+                      className={cn(
+                        "pb-3 text-xs sm:text-sm font-bold transition-colors border-b-2 -mb-[1px]",
+                        active
+                          ? "border-[#124dce] text-[#124dce]"
+                          : "border-transparent text-[#4e647b] hover:text-[#081e39]"
+                      )}
+                    >
+                      {tab === "All" ? "All projects" : tab}
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          </div>
+
+          {/* Portfolio Rows */}
+          <div className="divide-y divide-[#dde4ed] border-t border-b border-[#dde4ed]">
+            {filteredProjects.map((project) => (
+              <div
+                key={project.index}
+                className="relative py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-center hover:bg-[#eff4f8]/60 px-2 sm:px-4 transition-colors"
+              >
+                {/* Index & Clickable Title */}
+                <div className="md:col-span-5 flex items-start gap-4">
+                  <span className="font-mono text-[13px] font-bold text-[#65798e] pt-1">
+                    {project.index}
+                  </span>
+                  <div>
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="group/title inline-flex items-center gap-1.5 text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#081e39] hover:text-[#124dce] transition-colors"
+                    >
+                      <span>{project.name}</span>
+                      <ArrowRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover/title:opacity-100 group-hover/title:translate-x-0 text-[#124dce] transition-all" />
+                    </Link>
+                    <p className="text-xs sm:text-sm text-[#465c72] mt-1 leading-relaxed">
+                      {project.summary}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Location */}
+                <div className="md:col-span-2 pl-9 md:pl-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#65798e] md:hidden mb-0.5">
+                    Location
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#081e39]">
+                    <MapPin className="w-3.5 h-3.5 text-[#124dce]" />
+                    {project.location}
+                  </span>
+                </div>
+
+                {/* Stage with Status Dot */}
+                <div className="md:col-span-2 pl-9 md:pl-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#65798e] md:hidden mb-0.5">
+                    Stage
+                  </span>
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#081e39]">
+                    <span className={cn("w-2.5 h-2.5 rounded-full flex-shrink-0", project.dotColor)} />
+                    {project.stage}
+                  </span>
+                </div>
+
+                {/* Right Actions: Project Page Link + Arghandab Website Hover Preview */}
+                <div className="md:col-span-3 pl-9 md:pl-0 flex flex-wrap md:justify-end items-center gap-3">
+                  {project.externalUrl && project.previewImage && (
+                    <div className="group/preview relative inline-block">
+                      <a
+                        href={project.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Visit ${project.name} (${project.previewDomain})`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#061e39] hover:text-white bg-[#eff4f8] hover:bg-[#124dce] border border-[#c3cfdb] hover:border-[#124dce] transition-colors"
+                      >
+                        <span>Site</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 group-hover/preview:translate-x-0.5 group-hover/preview:-translate-y-0.5 transition-transform" />
+                      </a>
+
+                      {/* Floating Website Preview Popover on Hover */}
+                      <div className="pointer-events-none absolute bottom-full right-0 mb-3 w-72 sm:w-80 z-50 opacity-0 scale-95 translate-y-2 group-hover/preview:opacity-100 group-hover/preview:scale-100 group-hover/preview:translate-y-0 transition-all duration-200 ease-out origin-bottom-right">
+                        <div className="overflow-hidden border border-[#c3cfdb] bg-white shadow-2xl">
+                          <div className="flex items-center gap-1.5 px-3 py-2 bg-[#eff4f8] border-b border-[#dde4ed]">
+                            <span className="w-2 h-2 rounded-full bg-[#e92332]/70" />
+                            <span className="w-2 h-2 rounded-full bg-[#ffbd43]" />
+                            <span className="w-2 h-2 rounded-full bg-[#078366]/80" />
+                            <span className="ml-2 text-[10px] font-mono text-[#4e647b] truncate">
+                              {project.previewDomain}
+                            </span>
+                          </div>
+                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#061e39]">
+                            <img
+                              src={project.previewImage}
+                              alt={`Preview of ${project.previewDomain}`}
+                              className="w-full h-full object-cover object-top"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#124dce] hover:text-[#00379a] transition-colors group/view"
+                  >
+                    <span>View details</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover/view:translate-x-0.5 transition-transform" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. TECHNOLOGY & OPERATIONS (Split Section with Hamedia Agency Global Presence) */}
+      <section id="capability" className="py-20 sm:py-28 bg-white border-b border-[#dde4ed]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[3/2] w-full overflow-hidden border border-[#dde4ed] bg-[#061e39]">
+                <img
+                  src="/images/operations-afghan.jpg"
+                  alt="Hamedia Agency Operations & Engineering in Kabul"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
-          </section>
 
-          {/* 13. Connect & Project Simulator / Contact Form (DARK GREY - REVAMP) */}
-          <section id="contact" className="py-24 bg-[#1e1e1e] text-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center max-w-3xl mx-auto mb-16">
-                <span className="font-sans text-xs font-bold tracking-widest uppercase block mb-3 text-[#10a5b2]">Connect With Us</span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white uppercase tracking-tight">
-                  Building Businesses That Shape Afghanistan&apos;s Future.
-                </h2>
-                <p className="mt-4 font-sans text-sm sm:text-base leading-relaxed text-slate-300 max-w-2xl mx-auto">
-                  Hamedia Investments combines tangible assets, intelligent operations, and essential industries across Afghanistan into a platform designed for sustainable, long-term growth. Reach out to learn more about our active projects and roadmap.
+            <div className="lg:col-span-6">
+              <SectionTag label="TECHNOLOGY & OPERATIONS" />
+              <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-[#081e39] mb-6">
+                What we bring to a project
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-[#465c72] mb-8">
+                A venture can need more than equipment and land. <strong className="text-[#081e39]">Hamedia Agency</strong> offers software development, remote operations, creative production, and marketing services that project teams across the <strong className="text-[#081e39]">US, Philippines, and Kabul</strong> can draw on as they grow.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-5">
+                <Link
+                  href="/systems"
+                  className="inline-flex items-center text-sm font-bold text-[#081e39] hover:text-[#124dce] transition-colors group"
+                >
+                  See how systems fit
+                  <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center px-4 py-2 text-sm font-bold text-[#124dce] hover:text-white bg-white hover:bg-[#124dce] border border-[#081e39] hover:border-[#124dce] transition-colors group"
+                >
+                  Browse Agency services
+                  <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. ABOUT HAMEDIA (Pale Slate #eff4f8 — Registered Afghan Company & Pilot-First Model) */}
+      <section id="about" className="py-20 sm:py-28 bg-[#eff4f8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-14">
+            <div className="lg:col-span-5">
+              <SectionTag label="ABOUT HAMEDIA" />
+              <h2 className="text-3xl sm:text-5xl font-bold leading-[1.06] tracking-[-0.035em] text-[#081e39]">
+                An Afghan company with a hands-on role.
+              </h2>
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
+              <p className="text-sm sm:text-base leading-relaxed text-[#465c72]">
+                Hamedia Investments is registered in Afghanistan and takes a direct, hands-on operating role in every venture we develop. Instead of managing from a distance, our local teams build and run projects directly on the ground.
+              </p>
+              <p className="text-sm sm:text-base leading-relaxed text-[#465c72]">
+                We use <strong className="text-[#081e39]">Arghandab Dairy Farm</strong> as our operating pilot—testing livestock management, local staffing, milk processing, and on-site energy in real conditions before replicating the model across <strong className="text-[#081e39]">Mazar</strong> and <strong className="text-[#081e39]">Kabul</strong>. In parallel, we are developing national <strong className="text-[#081e39]">Business Licensing Software</strong> and evaluating municipal waste-to-energy through <strong className="text-[#081e39]">Kabul City Biogas</strong>.
+              </p>
+
+              {/* Arghandab Direct Link with Hover Website Preview */}
+              <div className="pt-3 flex flex-wrap items-center gap-6">
+                <div className="group/aboutpreview relative inline-block">
+                  <a
+                    href="https://arghandabdairy.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-sm font-bold text-[#124dce] hover:text-[#00379a] transition-colors"
+                  >
+                    Inside Arghandab Dairy Farm
+                    <ArrowUpRight className="ml-1.5 w-4 h-4 group-hover/aboutpreview:translate-x-0.5 group-hover/aboutpreview:-translate-y-0.5 transition-transform" />
+                  </a>
+
+                  {/* Floating Website Preview Popover on Hover */}
+                  <div className="pointer-events-none absolute bottom-full left-0 mb-3 w-72 sm:w-80 z-50 opacity-0 scale-95 translate-y-2 group-hover/aboutpreview:opacity-100 group-hover/aboutpreview:scale-100 group-hover/aboutpreview:translate-y-0 transition-all duration-200 ease-out origin-bottom-left">
+                    <div className="overflow-hidden border border-[#c3cfdb] bg-white shadow-2xl">
+                      <div className="flex items-center gap-1.5 px-3 py-2 bg-[#eff4f8] border-b border-[#dde4ed]">
+                        <span className="w-2 h-2 rounded-full bg-[#e92332]/70" />
+                        <span className="w-2 h-2 rounded-full bg-[#ffbd43]" />
+                        <span className="w-2 h-2 rounded-full bg-[#078366]/80" />
+                        <span className="ml-2 text-[10px] font-mono text-[#4e647b] truncate">
+                          arghandabdairy.com
+                        </span>
+                      </div>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#061e39]">
+                        <img
+                          src="/images/arghandab-preview.png"
+                          alt="Preview of arghandabdairy.com"
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  href="/company/leadership"
+                  className="inline-flex items-center text-sm font-bold text-[#081e39] hover:text-[#124dce] transition-colors group"
+                >
+                  Leadership and responsibilities
+                  <ArrowRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Pillar Operational Grounding Row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-[#dde4ed]">
+            <div className="bg-white border border-[#dde4ed] p-6">
+              <span className="font-mono text-xs font-bold text-[#124dce]">01 · REGISTERED LOCALLY</span>
+              <h3 className="text-base font-bold text-[#081e39] mt-2 mb-2">Afghan Registration &amp; Presence</h3>
+              <p className="text-xs leading-relaxed text-[#465c72]">
+                Operating directly inside Afghanistan with on-the-ground teams in Kabul and Kandahar, coordinated with offices in the US and Philippines.
+              </p>
+            </div>
+            <div className="bg-white border border-[#dde4ed] p-6">
+              <span className="font-mono text-xs font-bold text-[#124dce]">02 · PILOT-FIRST EXECUTION</span>
+              <h3 className="text-base font-bold text-[#081e39] mt-2 mb-2">Arghandab Proof of Operations</h3>
+              <p className="text-xs leading-relaxed text-[#465c72]">
+                Validating herd health, local staffing, milk processing, and farm energy at Arghandab Dairy Farm before scaling to Mazar and Kabul.
+              </p>
+            </div>
+            <div className="bg-white border border-[#dde4ed] p-6">
+              <span className="font-mono text-xs font-bold text-[#124dce]">03 · PRACTICAL SECTORS</span>
+              <h3 className="text-base font-bold text-[#081e39] mt-2 mb-2">Essential Everyday Infrastructure</h3>
+              <p className="text-xs leading-relaxed text-[#465c72]">
+                Focused strictly on real local needs—simpler public licensing software, fresh regional dairy production, and dependable clean power.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. PARTNER WITH HAMEDIA (Brand Blue #104cca Banner) */}
+      <section id="partner" className="bg-[#104cca] text-white py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-xl">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white mb-3">
+              Partner with Hamedia
+            </h2>
+            <p className="text-sm sm:text-base text-[#dce5f0] leading-relaxed">
+              Discuss a project in our Afghanistan portfolio or share a new operational opportunity with our team.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => openModal("inquiry")}
+              className="inline-flex items-center justify-center px-6 py-3.5 text-sm font-bold bg-white hover:bg-[#eff4f8] text-[#061e39] transition-colors group"
+            >
+              Investor inquiries
+              <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+            <button
+              type="button"
+              onClick={() => openModal("proposal")}
+              className="inline-flex items-center justify-center px-6 py-3.5 text-sm font-bold border border-white/40 hover:border-white hover:bg-white/10 text-white transition-colors group"
+            >
+              Propose a project
+              <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* INTERACTIVE INQUIRY / PROPOSAL MODAL */}
+      {modalMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#061e39]/70 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#dde4ed] w-full max-w-lg p-6 sm:p-8 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setModalMode(null)}
+              aria-label="Close modal"
+              className="absolute top-5 right-5 p-1.5 text-[#4e647b] hover:text-[#081e39] transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {!submitted ? (
+              <form onSubmit={handleModalSubmit} className="space-y-4">
+                <div className="mb-4">
+                  <div className="w-[29px] h-[3px] bg-[#ffbd43] mb-2.5" />
+                  <h3 className="text-2xl font-bold tracking-[-0.02em] text-[#081e39]">
+                    {modalMode === "inquiry" ? "Investor inquiry" : "Propose a project"}
+                  </h3>
+                  <p className="text-xs text-[#4e647b] mt-1">
+                    Or email us directly at{" "}
+                    <a href="mailto:info@hamediaagency.com" className="font-semibold text-[#124dce] hover:underline">
+                      info@hamediaagency.com
+                    </a>
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#081e39] mb-1">
+                    Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formState.name}
+                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                    placeholder="Full name"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#c3cfdb] text-[#081e39] focus:outline-none focus:border-[#124dce]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#081e39] mb-1">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={formState.email}
+                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                    placeholder="you@organization.com"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#c3cfdb] text-[#081e39] focus:outline-none focus:border-[#124dce]"
+                  />
+                </div>
+
+                {modalMode === "inquiry" ? (
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#081e39] mb-1">
+                      Project
+                    </label>
+                    <select
+                      value={formState.project}
+                      onChange={(e) => setFormState({ ...formState, project: e.target.value })}
+                      className="w-full px-3.5 py-2.5 text-sm border border-[#c3cfdb] text-[#081e39] bg-white focus:outline-none focus:border-[#124dce]"
+                    >
+                      {PROJECTS.map((p) => (
+                        <option key={p.index} value={p.name}>
+                          {p.name} ({p.location})
+                        </option>
+                      ))}
+                      <option value="General Afghanistan Portfolio">
+                        General Afghanistan Portfolio
+                      </option>
+                    </select>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#081e39] mb-1">
+                      Proposed project &amp; location
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formState.proposalTitle}
+                      onChange={(e) => setFormState({ ...formState, proposalTitle: e.target.value })}
+                      placeholder="e.g., Cold Storage Facility — Herat"
+                      className="w-full px-3.5 py-2.5 text-sm border border-[#c3cfdb] text-[#081e39] focus:outline-none focus:border-[#124dce]"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#081e39] mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={formState.message}
+                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                    placeholder="Tell us about your inquiry or proposal..."
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#c3cfdb] text-[#081e39] focus:outline-none focus:border-[#124dce] resize-none"
+                  />
+                </div>
+
+                <div className="pt-2 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setModalMode(null)}
+                    className="px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#4e647b] hover:text-[#081e39]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-[#124dce] hover:bg-[#00379a] text-white transition-colors"
+                  >
+                    Send inquiry
+                    <ArrowRight className="ml-1.5 w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="py-8 text-center">
+                <CheckCircle2 className="w-12 h-12 text-[#078366] mx-auto mb-3" />
+                <h3 className="text-xl font-bold text-[#081e39] mb-2">Inquiry Sent</h3>
+                <p className="text-sm text-[#465c72] mb-6">
+                  Thank you, <strong>{formState.name}</strong>. Our team will follow up at{" "}
+                  <strong>{formState.email}</strong>.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                  <a 
-                    href="#contact-form" 
-                    className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase bg-[#10a5b2] hover:bg-[#0c8a94] text-white rounded-xl shadow-lg hover:shadow-cyan-500/20 transition-all duration-300"
-                  >
-                    Connect With Our Team
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </a>
-                  <a 
-                    href="#contact-form" 
-                    className="inline-flex items-center justify-center px-7 py-4 font-sans text-xs font-bold tracking-wider uppercase border border-white/20 hover:border-[#10a5b2] text-white hover:text-[#10a5b2] bg-white/5 backdrop-blur-sm rounded-xl transition-all duration-300"
-                  >
-                    Request Project Overview
-                  </a>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalMode(null)}
+                  className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider bg-[#061e39] text-white hover:bg-[#124dce] transition-colors"
+                >
+                  Close
+                </button>
               </div>
-
-              <div id="contact-form" className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-16">
-                {/* Calculator Widget */}
-                <div className="lg:col-span-6">
-                  {renderCalculator()}
-                </div>
-
-                {/* Form Container */}
-                <div className="lg:col-span-6 bg-white text-slate-900 border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-2xl">
-                  {renderContactForm()}
-                </div>
-              </div>
-            </div>
-          </section>
-        </motion.div>
-      </AnimatePresence>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
